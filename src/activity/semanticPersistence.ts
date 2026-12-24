@@ -1,3 +1,4 @@
+import { validTransformation } from './semanticTransformation';
 import { validFlow } from './semanticFlowRates';
 import { freshPartitions, type PartitionProjection } from './semanticPartitions';
 import { freshData, type DataProjection } from './semanticData';
@@ -93,6 +94,9 @@ export function restoreActivity(snapshot: ActivityEditorInput, engine?: Activity
     }
   }
   if (Array.isArray(snapshot.edges)) for (const edge of snapshot.edges) {
+    if (edge && (!validTransformation(edge.transformation) || (edge.transformation !== undefined && edge.kind !== 'object'))) {
+      throw Error('Invalid object flow transformation');
+    }
     if (edge && (!validFlow(edge) || (edge.rateKind !== undefined && edge.kind !== 'object'))) {
       throw Error('Invalid flow rate');
     }

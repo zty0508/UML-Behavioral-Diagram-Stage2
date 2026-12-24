@@ -116,7 +116,7 @@
 
     addEdge(source, target, props = {}) {
       const edge = { id: this.nextId('e'), kind: props.kind || 'control', source, target };
-      for (const key of ['guard', 'constraint', 'label', 'route', 'bypass', 'sourcePin', 'targetPin', 'flowStyle', 'rateKind', 'rate', 'units']) {
+      for (const key of ['guard', 'constraint', 'label', 'route', 'bypass', 'sourcePin', 'targetPin', 'flowStyle', 'transformation', 'rateKind', 'rate', 'units']) {
         if (props[key] != null && props[key] !== '') edge[key] = props[key];
       }
       this.model.edges.push(edge);
@@ -803,7 +803,7 @@
         const inPin = this.findPin(to, flow.toPin, 'in', what);
         if (flow.object == null) {
           this.addEdge(from.id, to.id, { kind: 'object', sourcePin: outPin.id, targetPin: inPin.id, flowStyle: 'side',
-            rateKind: flow.rateKind, rate: flow.rate, units: flow.units });
+            transformation: flow.transformation, rateKind: flow.rateKind, rate: flow.rate, units: flow.units });
           return;
         }
         const spec = typeof flow.object === 'string' ? { label: flow.object } : flow.object;

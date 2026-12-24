@@ -1,3 +1,4 @@
+import { validTransformation } from './semanticTransformation';
 import { validFlow } from './semanticFlowRates';
 import { actionKeys, validateAction } from './semanticActions';
 import type { ProcessNode } from '../conversion/processLanguage';
@@ -30,8 +31,9 @@ export function dataGraph(input: ActivityEditorInput) {
   const nodes = input.nodes.map(n => fields<Node>({lane: 'main', ...n},
     'type interaction usageId ref label lane pins boundary objectType state keyword joinSpec orientation continuation ' + actionKeys(n.type)));
   const edges = input.edges.map(e => {
+    check(validTransformation(e.transformation) && (e.transformation === undefined || e.kind === 'object'), 'Invalid object flow transformation');
     check(validFlow(e) && (e.rateKind === undefined || e.kind === 'object'), 'Invalid object flow rate');
-    return fields<Row>({kind: 'control', ...e}, 'from to kind sourcePin targetPin label name constraint conditionId rateKind rate units');
+    return fields<Row>({kind: 'control', ...e}, 'from to kind sourcePin targetPin label name constraint conditionId rateKind rate units transformation');
   });
   const regions = ((input.regions ?? []) as Region[]).map(r => fields(r, 'kind label members mode'));
   const lanes = ((input.lanes ?? []) as Row[]).map((l, order) => ({...fields({...l, order}, 'implicit order'), name: l.name ?? ''}));

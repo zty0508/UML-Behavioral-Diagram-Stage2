@@ -269,6 +269,7 @@
       if (pe.kind === 'exception' && e.targetPin) pe.targetPin = e.targetPin;
       if (e.label) pe.guard = e.label;
       if (e.constraint) pe.constraint = e.constraint;
+      if (e.kind === 'object' && e.transformation) pe.transformation = { ...e.transformation };
       if (e.kind === 'object' && e.rateKind) {
         for (const key of ['rateKind', 'rate', 'units']) if (e[key] !== undefined) pe[key] = e[key];
       }
@@ -439,6 +440,7 @@
       if (e.handler) o.handler = clone(e.handler);
       if (e.guard) o.label = e.guard;
       if (e.constraint) o.constraint = e.constraint;
+      if (e.kind === 'object' && e.transformation) o.transformation = { ...e.transformation };
       if (e.kind === 'object' && e.rateKind) {
         for (const key of ['rateKind', 'rate', 'units']) if (e[key] !== undefined) o[key] = e[key];
       }

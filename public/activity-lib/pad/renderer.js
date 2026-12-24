@@ -79,8 +79,10 @@
       if (horizontal) out.push({ x: p0[0] + (Math.sign(p1[0] - p0[0]) || 1) * 6, y: p0[1] + 12, text: e.constraint, anchor: p1[0] >= p0[0] ? 'start' : 'end' });
       else out.push({ x: p0[0] + 7, y: p0[1] + (Math.sign(p1[1] - p0[1]) || 1) * (e.guard ? 28 : 13), text: e.constraint, anchor: 'start' });
     }
-    if (e.kind === 'object' && e.rateKind) {
-      const label = AD.symbols.rateLabel(e);
+    if (e.kind === 'object' && (e.rateKind || e.transformation)) {
+      const t = e.transformation;
+      const label = [AD.symbols.rateLabel(e), t && '«transformation» ' + t.behaviorId + ': ' + t.sourceType + ' → ' + t.resultType]
+        .filter(Boolean).join('  ');
       let best = -1, x, y, vertical;
       for (let i = 1; i < pts.length; i++) {
         const [a, b] = pts[i - 1], [c, d] = pts[i];

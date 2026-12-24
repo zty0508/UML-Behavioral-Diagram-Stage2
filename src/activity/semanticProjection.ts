@@ -1,3 +1,4 @@
+import { transformationFields } from './semanticTransformation';
 import { flowProperties } from './semanticFlowRates';
 import {
   validateActivitySemantics, type ActivitySemanticDocument, type ActivitySemanticNode, type ActivityValidationOptions,
@@ -62,7 +63,7 @@ export function projectActivitySemantics<Drawing extends BridgeOutput>(
       const flow = { id, kind, source: source.nodeId, target: target.nodeId,
         ...(edge.name && { label: edge.name }), ...(edge.constraint && { constraint: edge.constraint }) };
       return kind === 'object'
-        ? { ...flow, ...flowProperties({ ...edge }), sourcePin: source.pinId, targetPin: target.pinId, flowStyle: 'side' }
+        ? { ...flow, ...transformationFields(edge.transformation), ...flowProperties({ ...edge }), sourcePin: source.pinId, targetPin: target.pinId, flowStyle: 'side' }
         : { ...flow, ...(interruptRegionId && { kind: 'interrupt' as const, interruptRegionId }),
           ...(edge.conditionId && { guard: `[${conditions.get(edge.conditionId)}]` }) };
     }),

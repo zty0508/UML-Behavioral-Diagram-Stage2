@@ -1,3 +1,4 @@
+import { transformationFields } from './semanticTransformation';
 import { flowProperties } from './semanticFlowRates';
 import { freshPartitions, verifyPartitions, type PartitionProjection } from './semanticPartitions';
 import { expandBody, bindData, dataGraph, freshData, type DataProjection } from './semanticData';
@@ -96,9 +97,10 @@ const checkFields = new Set(['definitions', 'sourceMap', 'inlineInteractions', '
 const nativeFields = new Set(['interactions', 'objectFlows', 'notes', 'options']);
 const basicDefinitionFields = new Set(['label', 'kind', 'inputs', 'outputs', 'guard', 'from', 'to', 'sender', 'receiver']);
 const nativeDefinitionFields = new Set([...basicDefinitionFields, 'lane', 'note', 'state', 'type', 'keyword']);
-const directFlowFields = new Set(['from', 'to', 'fromPin', 'toPin', 'object', 'rateKind', 'rate', 'units']);
+const directFlowFields = new Set(['from', 'to', 'fromPin', 'toPin', 'object', 'rateKind', 'rate', 'units', 'transformation']);
 
 interface DirectPinFlow {
+  transformation?: unknown;
   from: string;
   to: string;
   fromPin: string;
@@ -184,7 +186,7 @@ function directFlowEdits(document: ActivitySemanticDocument, flows: DirectPinFlo
   return flows.map(({ from, to, fromPin, toPin, ...props }, index) => {
     const path = `$.context.objectFlows[${index}]`;
     return { type: 'create-edge', edge: {
-      id: crypto.randomUUID(), kind: 'object', ...flowProperties(props),
+      id: crypto.randomUUID(), kind: 'object', ...flowProperties(props), ...transformationFields(props.transformation),
       source: endpoint(from, fromPin, 'out', `${path}.fromPin`),
       target: endpoint(to, toPin, 'in', `${path}.toPin`),
     } };
@@ -487,7 +489,8 @@ export function verifyActivityPreview(input: ActivityEditorInput, projection: Ac
         drawing.interruptRegionId !== interruptRegionId) return true;
       if ((edge.name !== undefined && drawing.name !== edge.name) ||
         (edge.constraint !== undefined && drawing.constraint !== edge.constraint)) return true;
-      if (edge.kind === 'object') return JSON.stringify(flowProperties(drawing)) !== JSON.stringify(flowProperties({ ...edge })) ||
+      if (edge.kind === 'object') return JSON.stringify(transformationFields(drawing.transformation)) !== JSON.stringify(transformationFields(edge.transformation)) ||
+        JSON.stringify(flowProperties(drawing)) !== JSON.stringify(flowProperties({ ...edge })) ||
         drawing.sourcePin !== edge.source.pinId || drawing.targetPin !== edge.target.pinId;
       const label = edge.conditionId ? `[${conditions.get(edge.conditionId)}]` : undefined;
       return drawing.conditionId !== edge.conditionId || drawing.label !== label;

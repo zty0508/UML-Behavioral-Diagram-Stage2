@@ -1188,6 +1188,14 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
     return !!edge.conditionId && state.doc.edges.some(other => other.id !== edge.id && other.conditionId === edge.conditionId);
   }
 
+  function transformationFields(edge) {
+    const input = (key, title) => '<label class="row">' + title + '<input type="text" data-transform="' +
+      key + '" value="' + esc(edge.transformation?.[key] || '') + '"></label>';
+    return '<fieldset><legend>Transformation</legend>' + input('behaviorId', 'Behavior ID') +
+      input('sourceType', 'Source type') + input('resultType', 'Result type') +
+      '<button data-cmd="apply-transform">Apply</button><button data-cmd="clear-transform">Clear</button></fieldset>';
+  }
+
   function rateFields(element, pin = false) {
     const attr = pin ? 'data-pin-id="' + esc(element.id) + '"' : '';
     const input = (key, label) => '<div class="row"><label>' + label +
@@ -1421,7 +1429,7 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
         <div class="row"><label>類型</label><select data-field="kind">${EDGE_KIND_NAMES.map(([v, t]) => opt(v, t, e.kind || 'control')).join('')}</select></div>
         <div class="row"><label>Guard</label><input type="text" data-field="label" value="${esc(e.label || '')}" placeholder="例如 [approved]"></div>
         ${semanticProperty(s, 'label') ? `<p class="muted small" data-shared-guard ${hasSharedGuard(e) ? '' : 'hidden'}>此欄只修改這條控制流。其他連線會保留原本的共用條件。</p>` : ''}
-        ${e.kind === 'object' ? rateFields(e) : ''}
+        ${e.kind === 'object' ? rateFields(e) + transformationFields(e) : ''}
         <div class="row"><label>限制</label><input type="text" data-field="constraint" value="${esc(e.constraint || '')}" placeholder="例如 {min = 1, max = 3}"></div>
         <div class="row"><label>名稱</label><input type="text" data-field="name" value="${esc(e.name || '')}" placeholder="例外型別 / 中斷名稱"></div>
         ${synced() && e.kind === 'control' ? '' : pinSel(a, 'sourcePin', 'out') + pinSel(b, 'targetPin', 'in')}
@@ -1671,6 +1679,7 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
           dataEndpoint(doc, ed, f, val);
           M.resetEdge(doc, ed);
         } else if (val) ed[f] = val; else delete ed[f];
+        if (f === 'kind' && val !== 'object') delete ed.transformation;
         if (f === 'sourcePin' || f === 'targetPin') M.resetEdge(doc, ed);
       } else if (s.kind === 'lane') {
         if (f === 'name') M.laneById(doc, s.id).name = val || '(unnamed)';
@@ -1690,6 +1699,25 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
   propsBox.addEventListener('click', e => {
     const cmd = e.target.dataset && e.target.dataset.cmd;
     const s = state.sel;
+    if ((cmd === 'apply-transform' || cmd === 'clear-transform') && s?.kind === 'edge') {
+      const transformation = cmd === 'clear-transform' ? undefined : Object.fromEntries(
+        Array.from(propsBox.querySelectorAll('[data-transform]'), field => [field.dataset.transform, field.value.trim()]));
+      if (transformation && Object.values(transformation).some(value => !value)) {
+        toast('Enter behavior ID, source type and result type.', 5000);
+        return;
+      }
+      const update = draft => {
+        const edge = draft.edges.find(item => item.id === s.id);
+        if (edge.kind !== 'object') throw Error('Expected object flow');
+        if (transformation) edge.transformation = transformation;
+        else delete edge.transformation;
+        return [{ type: 'object-transformation', edgeId: edge.id, transformation }];
+      };
+      if (synced()) structural(update);
+      else mutate(() => { update(state.doc); });
+      renderProps();
+      return;
+    }
     if (cmd === 'apply-action' && s?.kind === 'node') {
       try {
         const node = M.nodeById(state.doc, s.id);

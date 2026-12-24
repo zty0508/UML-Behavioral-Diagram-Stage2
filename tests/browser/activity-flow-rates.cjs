@@ -53,6 +53,7 @@ async function waitFor(description, probe) {
 async function attach(targetId) {
   session = (await command('Target.attachToTarget', { targetId, flatten: true }, null)).sessionId;
   await command('Runtime.enable');
+  await command('Emulation.setFocusEmulationEnabled', { enabled: true });
   await command('Page.enable');
   await command('Emulation.setDeviceMetricsOverride', { width: 1640, height: 1040, deviceScaleFactor: 1, mobile: false });
 }
@@ -128,7 +129,8 @@ const valueOf = selector => evaluate(selector => document.querySelector(selector
 const canvasLabels = () => evaluate(() => [...document.querySelectorAll('.activity-workspace #canvas [data-layer=labels] text')]
   .map(text => text.textContent));
 async function setField(selector, value) {
-  await evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))));
+  // A double-click can schedule focusField('label') 30 ms after selection.
+  await evaluate(() => new Promise(resolve => setTimeout(resolve, 50)));
   await evaluate(selector => {
     const input = document.querySelector(selector);
     input.focus();
@@ -139,6 +141,7 @@ async function setField(selector, value) {
     await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
     await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
   }
+  assert.equal(await valueOf(selector), value, 'Chrome input ' + selector);
   await evaluate(() => document.activeElement.blur());
 }
 const exportData = async name => JSON.parse(readFileSync(await download('export-json', '.json', name), 'utf8'));
@@ -203,7 +206,9 @@ const exportData = async name => JSON.parse(readFileSync(await download('export-
   await selectNode(flow.to);
   assert.equal(await valueOf(targetField('pin-streaming')), 'true');
   await setField(targetField('pin-name'), 'item');
+  assert.equal(await valueOf(targetField('pin-name')), 'item');
   await setField(targetField('pin-type'), 'Box');
+  assert.equal(await valueOf(targetField('pin-type')), 'Box');
   await evaluate(() => { document.querySelector('#props details:has(textarea[data-field=pins])').open = true; });
   await setField(prop('pins'), (await valueOf(prop('pins'))).replace('Box','Crate'));
   await selectNode(flow.to);
@@ -241,6 +246,23 @@ const exportData = async name => JSON.parse(readFileSync(await download('export-
     el.value = value;
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }, prop('rateKind'), value);
+  const transformation = { behaviorId: 'pack', sourceType: 'Ticket', resultType: 'Crate' };
+  const field = key => scope + '#props [data-transform="' + key + '"]';
+  for (const [key, value] of Object.entries(transformation)) await setField(field(key), value);
+  await click(scope + '[data-cmd=apply-transform]');
+  assert.ok((await svg('transformation-only')).includes('«transformation» pack: Ticket → Crate'));
+  await undo();
+  await selectEdge(flow.id);
+  assert.equal(await valueOf(field('behaviorId')), '');
+  await redo();
+  await selectEdge(flow.id);
+  assert.equal(await valueOf(field('resultType')), 'Crate');
+  await click(scope + '[data-cmd=clear-transform]');
+  assert.ok(!(await svg('transformation-cleared')).includes('«transformation»'));
+  assert.equal(await valueOf(field('behaviorId')), '');
+  await undo();
+  await selectEdge(flow.id);
+  assert.equal(await valueOf(field('behaviorId')), 'pack');
   await edgeKind('continuous');
   await setRate(prop('rate'), 'f(t)');
   await setRate(prop('units'), 'Hz');
@@ -269,6 +291,9 @@ const exportData = async name => JSON.parse(readFileSync(await download('export-
     assert.match(xml, /{stream}/);
     assert.deepEqual([pin.rateKind,pin.rate,pin.units],[mode,'n / Δt','kg/s']);
     const edge = doc.activitySemantic.document.edges.find(e => e.id === flow.id);
+    assert.deepEqual(edge.transformation, transformation);
+    assert.deepEqual(doc.edges.find(e => e.id === flow.id).transformation, transformation);
+    assert.ok(xml.includes('«transformation» pack: Ticket → Crate'));
     assert.deepEqual([edge.rateKind,edge.rate,edge.units],[mode,'f(t)','Hz']);
     assert.ok(xml.includes('«' + mode + '» n / Δt kg/s') && xml.includes('«' + mode + '» f(t) Hz'));
     return doc.activitySemantic.document.processId;

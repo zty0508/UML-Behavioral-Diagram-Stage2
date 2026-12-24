@@ -1,3 +1,4 @@
+import { type Transformation } from './semanticTransformation';
 import { flowProperties, type RateProperties } from './semanticFlowRates';
 import {
   ACTIVITY_SEMANTIC_FORMAT, ActivitySemanticError, validateActivitySemantics,
@@ -18,6 +19,7 @@ export type ActivityEdit =
   | { type: 'set-occurrence-label'; usageId: string; label?: string }
   | { type: 'delete-node'; nodeId: string }
   | { type: 'replace-pins'; nodeId: string; pins: ActivityPin[] }
+  | { type: 'object-transformation'; edgeId: string; transformation?: Transformation }
   | { type: 'object-rate'; edgeId: string; properties: RateProperties }
   | { type: 'edge-text'; edgeId: string; field: 'name' | 'constraint'; value: string }
   | { type: 'delete-occurrence'; usageId: string }
@@ -183,6 +185,16 @@ export function applyActivityTransaction(
           const updated = { ...edge };
           if (edit.conditionId === undefined) delete updated.conditionId;
           else updated.conditionId = edit.conditionId;
+          edges[index] = updated;
+          return;
+        }
+        case 'object-transformation': {
+          const index = position(edges, edit.edgeId, '$.edges');
+          const edge = edges[index];
+          if (edge.kind !== 'object') throw new ActivitySemanticError('INVALID_EDGE', '$.edges', 'Expected object flow');
+          const updated = { ...edge };
+          if (edit.transformation === undefined) delete updated.transformation;
+          else updated.transformation = { ...edit.transformation };
           edges[index] = updated;
           return;
         }

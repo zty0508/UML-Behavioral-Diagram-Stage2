@@ -340,7 +340,7 @@
     for (const q of model.notes || []) add(q.x - q.w / 2, q.y - q.h / 2, q.x + q.w / 2, q.y + q.h / 2);
     for (const e of model.edges) {
       for (const p of e.points || []) add(p[0] - 1, p[1] - 1, p[0] + 1, p[1] + 1);
-      if (e.rateKind && e.points?.length > 1 && AD.renderer) {
+      if ((e.rateKind || e.transformation) && e.points?.length > 1 && AD.renderer) {
         for (const label of AD.renderer.edgeLabels(e).filter(item => item.rate)) {
           const width = textWidth(label.text, AD.STYLE.labelSize) + 8;
           const left = label.anchor === 'middle' ? label.x - width / 2 : label.x;
