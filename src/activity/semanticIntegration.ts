@@ -1,6 +1,6 @@
 import { flowProperties } from './semanticFlowRates';
 import { freshPartitions, verifyPartitions, type PartitionProjection } from './semanticPartitions';
-import { expandBody, bindData, dataGraph, freshData, type DataProjection } from './semanticData';
+import { checkCallParameters, expandBody, bindData, dataGraph, freshData, type DataProjection } from './semanticData';
 import { branchGraph, supportsBranches, freshBranches, type BranchProjection } from './semanticBranches';
 import { readDefinition } from '../shared/interaction/adapters';
 import { formatProcessDiagnostic, type ProcessCheck } from '../conversion/processCompatibility';
@@ -201,8 +201,12 @@ function readContextPins(entries: RecordData, engine: ActivityProjectionEngine) 
     for (const [direction, specs] of [['in', pins?.inputs], ['out', pins?.outputs]] as const) {
       const names = new Set<string>();
       for (const spec of specs ?? []) {
-        if (isRecord(spec) && Object.keys(spec).some(key => !['name', 'type', 'streaming', 'rateKind', 'rate', 'units'].includes(key))) {
+        if (isRecord(spec) && Object.keys(spec).some(key => !['name', 'type', 'parameterId', 'streaming', 'rateKind', 'rate', 'units'].includes(key))) {
           activityError('UNSUPPORTED_CONTEXT', '$.context.interactions', `Interaction "${id}" has unsupported pin fields.`);
+        }
+        if (isRecord(spec) && spec.parameterId !== undefined &&
+            (typeof spec.parameterId !== 'string' || !spec.parameterId.trim())) {
+          activityError('INVALID_PIN', '$.context.interactions', 'Invalid parameter ID.');
         }
         const { name, type } = engine.PrettyAD.parseInteractionPin(spec, direction, `Interaction ${id}`);
         if (names.has(name)) activityError('UNRESOLVED_IDENTITY', '$.context.interactions', `Interaction "${id}" repeats ${direction} pin "${name}".`);
@@ -309,12 +313,13 @@ export function generateActivityProjection(
         const call = input.nodes.find(n => n.type === 'call');
         if (!call || !checked.compatible) throw Error('Missing expansion process definition');
         call.ref = ref;
-        call.pins = contextPins.get(ref)?.map(({direction, ...pin}, index) =>
-          ({ ...pin, id: call.id + '.parameter.' + index, dir: direction }));
+        call.pins ??= contextPins.get(ref)?.map(({direction, ...pin}, index) =>
+          ({ ...pin, id: call.id + '.parameter.' + index, dir: direction, parameterId: pin.name }));
       }
       expandBody(input, expansion);
     }
-    const basicData = input.nodes.some(n => n.type === 'centralBuffer') &&
+    const basicData = input.nodes.some(n => n.type === 'centralBuffer' ||
+      (n.type === 'call' && (checked.ast?.kind === 'ref' || (Array.isArray(n.pins) && n.pins.length)))) &&
       !input.nodes.some(n => ['decision','merge','join','fork'].includes(String(n.type))) &&
       !(Array.isArray(input.lanes) && input.lanes.some(lane => !lane.implicit));
     if (!named && (expansion || overlay || basicData) &&
@@ -407,6 +412,7 @@ export function verifyActivityPreview(input: ActivityEditorInput, projection: Ac
   if (projection.path === 'legacy') return;
   if (projection.path === 'partitions') return verifyPartitions(input,projection);
   if (projection.path === 'data') {
+    checkCallParameters(projection.graph, projection.contextKey);
     const source = input.meta?.source;
     if (!isRecord(source) || source.processAlgebra !== projection.source ||
         contextIdentity(source.context) !== projection.contextKey ||
@@ -472,7 +478,7 @@ export function verifyActivityPreview(input: ActivityEditorInput, projection: Ac
       const drawingPins = Array.isArray(drawing.pins) ? drawing.pins : [];
       return pins.length !== drawingPins.length || pins.some((pin, index) => {
         const drawn = drawingPins[index];
-        return !isRecord(drawn) || drawn.id !== pin.id || drawn.dir !== pin.direction ||
+        return !isRecord(drawn) || drawn.parameterId !== pin.parameterId || drawn.id !== pin.id || drawn.dir !== pin.direction ||
           (pin.side !== undefined && drawn.side !== pin.side) || (pin.role !== undefined && drawn.role !== pin.role) ||
           (pin.offset !== undefined && drawn.offset !== pin.offset) ||
           JSON.stringify(flowProperties(drawn)) !== JSON.stringify(flowProperties({ ...pin })) ||

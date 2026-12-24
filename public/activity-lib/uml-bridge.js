@@ -29,7 +29,7 @@
 
   const clone = o => JSON.parse(JSON.stringify(o));
   const isNum = v => typeof v === 'number' && Number.isFinite(v);
-  const UML_FIELDS = ['state', 'keyword', 'joinSpec', 'orientation', 'trigger', 'timeExpression', 'signalRef', 'payload', 'target', 'payloadPinIds', 'valuePinId', 'acceptEvent', 'handlerTrigger'];
+  const UML_FIELDS = ['ref', 'state', 'keyword', 'joinSpec', 'orientation', 'trigger', 'timeExpression', 'signalRef', 'payload', 'target', 'payloadPinIds', 'valuePinId', 'acceptEvent', 'handlerTrigger'];
 
   // ================================================================ sizes --
   /** PrettyAD node (centre coordinates) for a document node (top-left coordinates). */

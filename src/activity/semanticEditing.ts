@@ -273,6 +273,9 @@ export function applyActivityTransaction(
           const node = nodes[index];
           if (node.kind !== 'call') throw new ActivitySemanticError('INVALID_PROCESS_REFERENCE', '$.nodes',
             `Node "${node.id}" is not a process call.`);
+          if (node.processReference.processId !== edit.processReference.processId && node.pins?.some(p => p.parameterId)) {
+            throw new ActivitySemanticError('INVALID_PROCESS_REFERENCE', '$.nodes', 'Unbind parameters before changing the called process.');
+          }
           nodes[index] = { ...node, processReference: { ...edit.processReference } };
           return;
         }

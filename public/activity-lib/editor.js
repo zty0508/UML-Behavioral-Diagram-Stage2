@@ -1208,11 +1208,23 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
     else delete element[field];
   }
 
+  function parameterField(node, pin) {
+    if (node.type !== 'call' || !node.ref || !opts.semantic?.actions) return '';
+    const context = state.doc.meta.source?.context ?? {};
+    const ids = opts.semantic.actions.callParameters(context, node.interaction || node.ref, pin.dir);
+    const attr = 'data-field="call-parameter" data-pin-id="' + esc(pin.id) + '"';
+    const control = ids.length
+      ? '<select ' + attr + '>' + opt('', 'Unbound', pin.parameterId ?? '') +
+        ids.map(id => opt(id, id, pin.parameterId)).join('') + '</select>'
+      : '<input type="text" ' + attr + ' value="' + esc(pin.parameterId ?? '') + '">';
+    return '<label class="row">' + (pin.dir === 'in' ? 'Input' : 'Output') + ' parameter ID' + control + '</label>';
+  }
+
   function pinFields(node, semantic) {
     const pins = node.pins || [];
     const bulk = `<div class="row"><label>Pins</label><textarea data-field="pins" rows="${Math.max(2, pins.length + 1)}" placeholder="in order : Order&#10;out receipt : Receipt @right">${esc(pins.map(pinLine).join('\n'))}</textarea></div>`;
     if (!pins.length) return bulk;
-    const properties = pin => `<div class="row"><label>Streaming</label><select data-field="pin-streaming" data-pin-id="${esc(pin.id)}" aria-label="Streaming ${esc(pin.name)}">
+    const properties = pin => parameterField(node, pin) + `<div class="row"><label>Streaming</label><select data-field="pin-streaming" data-pin-id="${esc(pin.id)}" aria-label="Streaming ${esc(pin.name)}">
       <option value="false">Off</option><option value="true" ${pin.streaming ? 'selected' : ''}>On</option></select></div>` + rateFields(pin, true);
     if (state.projection?.path === 'handlers') return bulk;
     if (!semantic) return bulk + pins.map(pin => esc(pin.name) + properties(pin)).join('');
@@ -1385,6 +1397,8 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
         ${isBar ? `<div class="row"><label>方向</label><select data-field="orientation">${opt('', '水平', n.orientation || '')}${opt('vertical', '垂直', n.orientation || '')}</select></div>` : ''}
         ${actionLike && !isObj ? `<div class="row"><label>關鍵字</label><input type="text" data-field="keyword" value="${esc(n.keyword || '')}" placeholder="例如 «iterative»"></div>` : ''}
         ${opts.semantic?.actions?.fields(n, esc, opt) || ''}
+        ${n.type === 'call' ? '<div class="row"><label>Behavior ID</label><input type="text" data-field="ref" value="' +
+          esc(n.ref ?? '') + '" ' + (n.ref ? 'readonly' : '') + '></div>' : ''}
         ${actionLike ? pinFields(n, semantic || dataMode() || ['send','raise','accept'].includes(n.type)) : ''}
         <div class="row"><label>泳道</label><select data-field="lane">${doc.lanes.map(l => opt(l.id, l.implicit ? '（無泳道）' : l.name, n.lane)).join('')}</select></div>
         <div class="row"><label>區域</label><select data-field="region">${opt('', '（無）', regionOf ? regionOf.id : '')}${(doc.regions || []).map(r => opt(r.id, `${r.kind === 'expansion' ? '擴展' : r.kind === 'structured' ? '結構化' : '可中斷'} ${r.label || ''} (${r.id})`, regionOf ? regionOf.id : '')).join('')}</select></div>
@@ -1594,10 +1608,23 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
         renderProps();
         return;
       }
-      if (s.kind === 'node' && (f === 'pin-streaming' || rateField)) {
+      if (s.kind === 'node' && f === 'ref') {
+        const call = M.nodeById(doc, s.id);
+        if (call.type === 'call' && !call.ref && val.trim()) {
+          call.ref = val.trim();
+          commit(before);
+          renderProps();
+        }
+        return;
+      }
+      if (s.kind === 'node' && (f === 'pin-streaming' || f === 'call-parameter' || rateField)) {
         const pins = structuredClone(M.nodeById(doc, s.id).pins);
         const pin = pins.find(p => p.id === e.target.dataset.pinId);
-        if (rateField) changeRate(pin, f, val);
+        if (f === 'call-parameter') {
+          if (val.trim()) pin.parameterId = val.trim();
+          else delete pin.parameterId;
+          opts.semantic.actions.validateAction({ ...M.nodeById(doc, s.id), pins });
+        } else if (rateField) changeRate(pin, f, val);
         else pin.streaming = val === 'true';
         if (synced()) {
           structural(draft => {
@@ -1660,6 +1687,10 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
           else { delete n[f]; M.updateNode(doc, s.id, { type: n.type }); }
         } else {
           if (f === 'type' && val !== n.type && opts.semantic?.actions) {
+            if (n.type === 'call') {
+              delete n.ref;
+              for (const pin of n.pins ?? []) delete pin.parameterId;
+            }
             const keys = opts.semantic.actions.actionKeys(n.type);
             if (keys) for (const key of keys.split(' ')) delete n[key];
           }

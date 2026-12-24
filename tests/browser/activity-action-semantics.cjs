@@ -13,6 +13,34 @@ module.exports = async ({command,evaluate,attach,artifacts,tab,generate,selectNo
     select.value = value;
     select.dispatchEvent(new Event('change',{bubbles:true}));
   },pinField(id,key),value);
+  if (process.argv.includes('--call-behavior')) {
+    const context = { definitions: { Pay: { kind: 'AD', source: 'iWork . C' } },
+      interactions: { Pay: { label: 'Payment', inputs: [{ name: 'item', type: 'Order', parameterId: 'order' }],
+        outputs: ['receipt : Receipt'] } } };
+    assert.equal(await generate('ref Pay', 'smart', context), null);
+    const initial = await exportData('call-initial');
+    const call = doc => doc.nodes.find(n => n.type === 'call');
+    const { id, pins } = call(initial);
+    assert.equal(call(initial).ref, 'Pay');
+    assert.deepEqual(pins.map(p => p.parameterId), ['order', 'receipt']);
+    await selectNode(id);
+    assert.ok(await evaluate(() => !!document.querySelector('#canvas [data-rake]')));
+    for (const pin of pins) {
+      await choosePin(pin.id, 'call-parameter', '');
+      assert.equal(call(await exportData('unbound-' + pin.dir)).pins.find(p => p.id === pin.id).parameterId, undefined);
+      await undo();
+      assert.deepEqual(call(await exportData('undo-' + pin.dir)).pins, pins);
+      await redo();
+      await selectNode(id);
+      await choosePin(pin.id, 'call-parameter', pin.parameterId);
+    }
+    await evaluate(() => new Promise(resolve => setTimeout(resolve, 60)));
+    await setField(pinField(pins[0].id, 'pin-name'), 'local');
+    const final = await exportData('call-edited');
+    assert.equal(call(final).pins[0].name, 'local');
+    assert.deepEqual(call(final).pins.map(p => [p.id, p.parameterId]), pins.map(p => [p.id, p.parameterId]));
+    return verifyProject(session, final);
+  }
   if (process.argv.includes('--bc-parameters')) {
     const {processAlgebra,context} = require('../../docs/ghip/scenario-d/reference.json');
     assert.equal(await generate(processAlgebra,'smart',context),null);

@@ -195,10 +195,15 @@
       for (const [key, dir] of [['inputs', 'in'], ['outputs', 'out']]) {
         if (d[key] == null) continue;
         if (!Array.isArray(d[key])) fail(`Interaction ${id}: "${key}" must be a list`);
-        for (const spec of d[key]) pins.push(parsePin(spec, dir, `Interaction ${id}`));
+        for (const spec of d[key]) {
+          const pin = parsePin(spec, dir, 'Interaction ' + id);
+          if (kind === 'call') pin.parameterId = spec.parameterId ?? pin.name;
+          pins.push(pin);
+        }
       }
       if (pins.length && !isActionLike({ kind })) fail(`Interaction ${id}: only actions can have pins (kind is ${kind})`);
       const props = { interaction: id };
+      if (kind === 'call') props.ref = d.reference || id;
       if (OBJECT_KINDS.includes(kind)) {
         if (objectType) props.type = objectType;
         if (d.state) props.state = d.state;
@@ -369,7 +374,16 @@
         case 'ref': {
           const d = this.ctx.interactions[ast.name];
           const label = typeof d === 'string' ? d : (d && d.label) || ast.name;
-          return this.single(this.addNode('call', label, { ref: ast.name }, scope));
+          const node = this.addNode('call', label, { ref: ast.name }, scope);
+          const pins = [];
+          for (const [key, dir] of [['inputs', 'in'], ['outputs', 'out']]) {
+            for (const spec of d?.[key] ?? []) {
+              const pin = parsePin(spec, dir, 'Call ' + ast.name);
+              pins.push({ ...pin, id: node.id + '.parameter.' + pins.length, parameterId: spec.parameterId ?? pin.name });
+            }
+          }
+          if (pins.length) node.pins = pins;
+          return this.single(node);
         }
         case 'raise': {
           const node = this.addNode('raise', `raise ${ast.name}`, { exception: ast.name }, scope);

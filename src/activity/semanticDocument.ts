@@ -1,3 +1,4 @@
+import { validCallBindings } from './semanticCallBehavior';
 import { validFlow, type FlowProperties, type RateProperties } from './semanticFlowRates';
 import type { InteractionDefinition } from '../shared/interaction/types';
 
@@ -9,6 +10,7 @@ export interface ActivityPin extends FlowProperties {
   id: string;
   name: string;
   direction: 'in' | 'out';
+  parameterId?: string;
   type?: string;
   side?: 'left' | 'right' | 'top' | 'bottom';
   role?: string;
@@ -138,7 +140,7 @@ function fields(record: Record<string, unknown>, allowed: readonly string[], pat
 function pinFields(pin: unknown, path: string): asserts pin is ActivityPin {
   check(isRecord(pin) && validFlow(pin) && hasText(pin.name) && (pin.direction === 'in' || pin.direction === 'out') &&
     (pin.type === undefined || typeof pin.type === 'string'), 'INVALID_PIN', path, 'Invalid Activity pin.');
-  fields(pin, ['id', 'name', 'direction', 'type', 'side', 'role', 'offset', 'streaming', 'rateKind', 'rate', 'units'], path);
+  fields(pin, ['id', 'parameterId', 'name', 'direction', 'type', 'side', 'role', 'offset', 'streaming', 'rateKind', 'rate', 'units'], path);
   check((pin.side === undefined || typeof pin.side === 'string' && ['left', 'right', 'top', 'bottom'].includes(pin.side)) &&
     (pin.role === undefined || hasText(pin.role)) && (pin.offset === undefined || Number.isFinite(pin.offset)),
     'INVALID_PIN', path, 'Invalid pin placement or role.');
@@ -292,6 +294,8 @@ export function validateActivitySemantics(
       claim(elementIds, pin.id, 'element', `${pinPath}.id`, retiredElements);
       pins.set(pin.id, { owner: node.id, direction: pin.direction });
     }
+    check(validCallBindings(node.kind, node.kind === 'call' && isRecord(node.processReference) ? node.processReference.processId : undefined, node.pins),
+      'INVALID_PIN', path, 'Invalid or duplicate call parameter binding.');
   }
 
   for (const [index, edge] of value.edges.entries()) {

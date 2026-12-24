@@ -1,3 +1,4 @@
+import { callParameters } from './semanticCallBehavior';
 import { validFlow } from './semanticFlowRates';
 import { actionKeys, validateAction } from './semanticActions';
 import type { ProcessNode } from '../conversion/processLanguage';
@@ -96,8 +97,25 @@ export function dataGraph(input: ActivityEditorInput) {
   return { nodes, edges, regions, lanes, notes };
 }
 
+export function checkCallParameters(graph: DataProjection['graph'], contextKey: string) {
+  const calls = graph.nodes.filter(n => n.type === 'call' && n.ref && n.pins?.length);
+  if (!calls.length) return;
+  const context = JSON.parse(contextKey);
+  for (const node of calls) {
+    const target = String(node.interaction ?? node.ref);
+    const inputs = callParameters(context, target, 'in');
+    const outputs = callParameters(context, target, 'out');
+    if (!inputs.length && !outputs.length) continue;
+    for (const pin of node.pins ?? []) {
+      if (pin.parameterId !== undefined) check((pin.dir === 'in' ? inputs : outputs).includes(String(pin.parameterId)),
+        'Unknown or wrong-direction call parameter');
+    }
+  }
+}
+
 export function editData(previous: DataProjection, input: ActivityEditorInput): DataProjection {
   const graph = dataGraph(input);
+  checkCallParameters(graph, previous.contextKey);
   const edges = new Map(graph.edges.map(e => [e.id, e]));
   for (const edge of previous.graph.edges) {
     const current = edges.get(edge.id);
@@ -110,6 +128,9 @@ export function editData(previous: DataProjection, input: ActivityEditorInput): 
   const nodes = new Map(graph.nodes.map(n => [n.id, n]));
   for (const old of previous.graph.nodes) {
     const next = nodes.get(old.id);
+    if (next?.type === 'call' && old.ref !== next.ref && old.pins?.some(p => p.parameterId)) {
+      throw Error('Unbind parameters before changing the called process.');
+    }
     if (next && old.boundary) check(next.boundary?.dir === old.boundary.dir &&
       next.boundary.regionId === old.boundary.regionId, 'Cannot reassign a boundary');
   }
@@ -118,6 +139,7 @@ export function editData(previous: DataProjection, input: ActivityEditorInput): 
 
 export function freshData(p: DataProjection, layout: ActivityLayoutMode): ActivityEditorInput {
   const graph = dataGraph(p.graph);
+  checkCallParameters(graph, p.contextKey);
   check(contextIdentity(graph) === contextIdentity(p.graph), 'Invalid data graph');
   return { ...graph, meta: { dataLayout: layout, source: { processAlgebra: p.source, context: JSON.parse(p.contextKey) } } };
 }

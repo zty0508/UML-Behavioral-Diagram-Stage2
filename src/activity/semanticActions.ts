@@ -1,8 +1,10 @@
-type Pin = {id:string; dir:string; name?:string; type?:string; role?:string};
+import { validCallBindings, callParameters } from './semanticCallBehavior';
+
+type Pin = {parameterId?:string; id:string; dir:string; name?:string; type?:string; role?:string};
 type Action = {
   id?:string; interaction?:string; handlerTrigger?:boolean;
   acceptEvent?:{eventRef:string; nodeId:string; interactionId?:string; resultPinId?:string};
-  type:string; label?:string; pins?:Pin[];
+  type:string; ref?:string; label?:string; pins?:Pin[];
   trigger?:string; timeExpression?:string;
   signalRef?:string; payload?:string; target?:string; payloadPinIds?:string[];
   exception?:string; valuePinId?:string;
@@ -18,6 +20,7 @@ export function actionKeys(type:unknown) {
 const inputs = (n:Action) => (n.pins ?? []).filter(p => p.dir === 'in' && p.role !== 'exception');
 
 export function validateAction(n:Action) {
+  if (!validCallBindings(n.type, n.ref, n.pins ?? [])) throw Error('Invalid or duplicate call parameter binding.');
   if (n.type === 'accept' && n.acceptEvent !== undefined) {
     const binding = n.acceptEvent;
     if (n.handlerTrigger || !binding || !n.id || binding.nodeId !== n.id ||
@@ -114,4 +117,4 @@ function fields(n:Action, esc:(s?:string)=>string, opt:(v:string,t:string,cur?:s
   return html + '<button data-cmd="apply-action">套用 Action</button>';
 }
 
-export const actions = {fields, patch, validateAction, actionKeys};
+export const actions = {callParameters, fields, patch, validateAction, actionKeys};
