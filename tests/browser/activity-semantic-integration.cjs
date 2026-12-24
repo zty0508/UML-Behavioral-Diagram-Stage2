@@ -186,6 +186,13 @@ const exportData = async name => JSON.parse(readFileSync(await download('export-
   await waitFor('Activity startup', async () => (await state())?.nodes.length > 0);
   await tab('Activity Diagram');
 
+  if (process.argv.includes('--weak-sequence')) {
+    await require('./activity-weak-sequence.cjs')({ command, evaluate, generate, selectNode, scope,
+      prop, setField, click, undo, redo, exportData, download, waitFor, attach, tab, state, artifacts });
+    assert.deepEqual(runtimeErrors, []);
+    console.log('PASS 5.6 Weak sequence', artifacts);
+    return;
+  }
   if (process.argv.includes('--phase3')) {
     await require('./activity-phase3.cjs')({command,generate,state,click,scope,selectNode,selectEdge,exportData,evaluate,undo,redo,download,setField,prop});
     assert.deepEqual(runtimeErrors,[]);

@@ -1786,6 +1786,13 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
     }
     if (dataMode() && !HU.active() && (!s || (s.kind === 'node' && M.nodeById(doc,s.id)?.parameterId)))
       h += parameterCreator();
+    const sequence = state.projection?.path === 'data' && state.projection.graph.meta?.weakSequence;
+    if (sequence) {
+      const index = sequence.operands.findIndex(o => o.members.includes(s?.id));
+      const detail = index >= 0 ? 'Operand ' + (index + 1) + ' / ' + sequence.operands.length :
+        sequence.dependencies.includes(s?.id) ? 'Supplied dependency' : sequence.operands.length + ' operands';
+      h = '<p data-weak-sequence><strong>seq</strong> · ' + detail + '</p>' + h;
+    }
     box.innerHTML = h;
     if (partitionMode() && s?.kind === 'lane' && state.projection.graph.plan.parts.some(p => p.id === s.id && p.objectId)) {
       box.querySelector('[data-field=name]').disabled = true;
@@ -2655,6 +2662,12 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
     try {
       const layout = $('#fresh-layout').value;
       const input = opts.semantic.fresh(state.projection, layout, UML);
+      // Extra padding belongs to the drawing, so a fresh semantic projection cannot supply it.
+      for (const region of input.regions ?? []) {
+        if (region.kind !== 'interruptible') continue;
+        const previous = M.regionById(state.doc, region.id);
+        if (previous?.kind === region.kind && previous.padding !== undefined) region.padding = previous.padding;
+      }
       // Handler scope is regenerated from PA. Ordinary Accept bindings belong to the occurrence.
       if (state.projection.path === 'handlers') {
         for (const node of input.nodes.filter(n => n.type === 'accept' && !n.handlerTrigger)) {
@@ -2740,7 +2753,11 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
     pa: '([interrupt[iCancel: iRecover . C]]: ([accept[iEvent: iHandle . C]]: ([catch["PaymentError": iRefund . C]]: iCheck . iPay . C)))',
     context: { interactions: {}, options: { regionConditions: { iCancel: 'orderExpired' } } },
   };
-  const paExample = value => value === 'parameters' ? opts.semantic.parameterExample : value === 'partitions' ? opts.semantic.partitionExample : value === 'objects' ? opts.semantic.objectExample : value === 'data' ? opts.semantic.dataExample : value === 'branches' ? branchingExample : value === 'nested' ? nestedExample : UML.examples()[+value];
+  const weakExample = {
+    name: 'Weak sequence', pa: 'iA seq iB seq iA seq iD',
+    context: { options: { weakSequence: [[0, 2], [1, 3]] } },
+  };
+  const paExample = value => value === 'weak-sequence' ? weakExample : value === 'parameters' ? opts.semantic.parameterExample : value === 'partitions' ? opts.semantic.partitionExample : value === 'objects' ? opts.semantic.objectExample : value === 'data' ? opts.semantic.dataExample : value === 'branches' ? branchingExample : value === 'nested' ? nestedExample : UML.examples()[+value];
   const PA_EXAMPLES = UML.examples().filter(ex => !/^Invalid/.test(ex.category));
   const paDialog = $('#pa-dialog');
   function fillPA(ex) {
@@ -2757,6 +2774,7 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
         h += `<option value="${i}">${esc(ex.name)}</option>`;
       });
       sel.innerHTML = h + '</optgroup><option value="nested">B · 巢狀區域與例外處理</option><option value="branches">C · 分支與匯合</option><option value="data">D · 資料與擴展（本機 AD 綁定）</option><option value="partitions">E · 多維分區與配置</option><option value="objects">E · 結構物件泳道</option>';
+      sel.add(new Option('5.6 · Weak sequence（相依索引從 0 開始）', 'weak-sequence'));
       sel.add(new Option('6.8 · 活動參數節點（宣告 v1）', 'parameters'));
     }
     if (index != null) { sel.value = String(index); fillPA(UML.examples()[index]); }

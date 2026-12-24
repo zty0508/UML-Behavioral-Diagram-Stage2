@@ -1,3 +1,4 @@
+import { verifyWeakSequence } from './semanticWeakSequence';
 import { validateEntries, validateInputs, validateSpecial } from './semanticRoles';
 import { validateConditional } from './semanticConditional';
 import { validateStructuredLoop } from './semanticStructuredLoop';
@@ -162,11 +163,15 @@ export function dataGraph(input: ActivityEditorInput) {
         check(a.boundary?.regionId === r.id || b.boundary?.regionId === r.id, 'Use an expansion node');
     }
   }
-  return { nodes, edges, regions, lanes, notes, ...(activity && { meta: { activity: structuredClone(activity) } }), ...(index.length && { structured: index }) };
+  const weakSequence = input.meta?.weakSequence;
+  const meta = { ...(activity && { activity: structuredClone(activity) }),
+    ...(weakSequence !== undefined && { weakSequence: structuredClone(weakSequence) }) };
+  return { nodes, edges, regions, lanes, notes, ...(Object.keys(meta).length && { meta }), ...(index.length && { structured: index }) };
 }
 
 export function editData(previous: DataProjection, input: ActivityEditorInput): DataProjection {
   const graph = dataGraph(input);
+  verifyWeakSequence(graph, previous.source, previous.contextKey);
   const edges = new Map(graph.edges.map(e => [e.id, e]));
   for (const edge of previous.graph.edges) {
     const current = edges.get(edge.id);
@@ -203,6 +208,7 @@ export function startLocalData(input: ActivityEditorInput): DataProjection {
 
 export function freshData(p: DataProjection, layout: ActivityLayoutMode): ActivityEditorInput {
   const graph = dataGraph(p.graph);
+  verifyWeakSequence(graph, p.source, p.contextKey);
   check(contextIdentity(graph) === contextIdentity(p.graph), 'Invalid data graph');
   return { ...graph, meta: { ...graph.meta, dataLayout: layout, source: { processAlgebra: p.source, context: JSON.parse(p.contextKey) } } };
 }

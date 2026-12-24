@@ -1,3 +1,4 @@
+import { weakSequenceInput, verifyWeakSequence } from './semanticWeakSequence';
 import { sharedAction, actionValues } from './semanticActionParameters';
 import { flowProperties } from './semanticFlowRates';
 import { declaredBindings } from './activityDeclaration';
@@ -152,7 +153,10 @@ function inspectContext(value: unknown) {
     else if (data.length) legacyReason ??= `Context contains ${key}.`;
   }
   const opts = context.options;
-  if (isRecord(opts) && opts.partitionBindings && Object.keys(opts).length === 1) {
+  if (isRecord(opts) && Object.hasOwn(opts, 'weakSequence') && Object.keys(opts).length === 1) {
+    if (Object.keys(context).some(k => k !== 'options' && k !== 'interactions'))
+      throw Error('Weak sequence requires only interactions and options.');
+  } else if (isRecord(opts) && opts.partitionBindings && Object.keys(opts).length === 1) {
     legacyReason = 'Activity partition bindings';
   } else if (isRecord(opts) && Object.hasOwn(opts,'activityDeclaration') &&
       Object.keys(opts).every(k => k === 'activityDeclaration' || k === 'dataBindings')) {
@@ -283,7 +287,15 @@ export function generateActivityProjection(
   const checkOptions = diagramCheckOptions({ ...project, context });
   // Native definitions are optional display overrides. The Inspector supplies
   // its own accepted check (including its existing declared-name constraints).
-  const checked = options.checked ?? checkProcessDocument(source, 'AD', { ...checkOptions, interactions: undefined });
+  const dependencies = isRecord(context.options) ? context.options.weakSequence : undefined;
+  let planned: ActivityEditorInput | undefined;
+  const checked = options.checked ?? checkProcessDocument(source, 'AD', {
+    ...checkOptions, interactions: undefined,
+    acceptActivitySequence: dependencies === undefined ? undefined : root => {
+      planned = weakSequenceInput(root, dependencies, entries);
+      return true;
+    },
+  });
   if (checked.target !== 'AD' || checked.source !== source) {
     activityError('INCOMPATIBLE_PA', '$.accepted', 'The accepted Activity expression does not match this request.');
   }
@@ -302,6 +314,13 @@ export function generateActivityProjection(
     activityError('STALE_ACTIVITY', '$.previous', 'The graph has unsynchronized edits. Open a new diagram before rebuilding this PA.');
   }
 
+  if (dependencies !== undefined) {
+    if (!checked.compatible || !checked.ast || checked.ast.kind !== 'seq') throw Error('Expected an accepted AD seq.');
+    const input = planned ?? weakSequenceInput(checked.ast, dependencies, entries);
+    const projection: DataProjection = previous?.path === 'data' && previous.source === source &&
+      previous.contextKey === contextKey ? previous : { path: 'data', source, contextKey, graph: dataGraph(input) };
+    return { input: freshData(projection, layout), projection };
+  }
   if (legacyReason || !simple) {
     const named = /^\s*[A-Za-z_][A-Za-z_0-9]*[ \t]*=(?!=)/.test(source);
     if (named && legacyReason) activityError('UNSUPPORTED_CONTEXT', '$.context', `Named Activity compatibility cannot preserve this context. ${legacyReason}`);
@@ -475,6 +494,7 @@ export function verifyActivityPreview(input: ActivityEditorInput, projection: Ac
   if (projection.path === 'legacy') return;
   if (projection.path === 'partitions') return verifyPartitions(input,projection);
   if (projection.path === 'data') {
+    verifyWeakSequence(projection.graph, projection.source, projection.contextKey);
     const source = input.meta?.source;
     if (!isRecord(source) || source.processAlgebra !== projection.source ||
         contextIdentity(source.context) !== projection.contextKey ||

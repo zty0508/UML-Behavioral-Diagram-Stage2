@@ -4,6 +4,8 @@ export type ProcessTarget = 'SD' | 'SMD' | 'AD' | 'IOD';
 export type DefinitionKind = 'interaction' | 'SD' | 'SMD' | 'AD' | 'IOD';
 export interface ProcessDefinition { kind: DefinitionKind; source: string; origin?: string }
 export interface CheckOptions {
+  /** Only an AD consumer with a validated dependency plan may accept a root seq. */
+  acceptActivitySequence?: (root: ProcessNode) => boolean;
   definitions?: Readonly<Record<string, ProcessDefinition>>;
   interactions?: Readonly<Record<string, unknown>>;
   /** Inline SD boundaries supplied by the IOD model, in source offsets. */
@@ -76,7 +78,8 @@ export function checkProcess(source: string, target: ProcessTarget, options: Che
     if (role === 'IOD' && options.inlineInteractions?.some(b => b.start === node.span.start.offset && b.end === node.span.end.offset)) role = 'SD';
     const kind = node.kind;
     const allowed = compatibilityRules[kind];
-    if (allowed && !allowed.includes(role)) {
+    const planned = kind === 'seq' && role === 'AD' && node === parsed.ast && options.acceptActivitySequence?.(node);
+    if (allowed && !allowed.includes(role) && !planned) {
       const alternative = conversionAvailability[kind]?.[role];
       report('PROCESS_UNSUPPORTED', `${kind} is ${kind === 'entry' ? 'a state entry behavior' : 'a ' + kind + ' construct'}. Conversion to a ${labels[role]} is not implemented.${alternative ? ' Try displaying this expression as a ' + labels[alternative] + '.' : ''}`,
         node.operator, text, path, origin);
