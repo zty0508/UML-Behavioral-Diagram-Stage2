@@ -187,6 +187,27 @@ const exportData = async name => JSON.parse(readFileSync(await download('export-
   await waitFor('Activity startup', async () => (await state())?.nodes.length > 0);
   await tab('Activity Diagram');
 
+  if (process.argv.includes('--mixed-parameters')) {
+    const {source,context,regionConditions} = require('../activity/mixedHandlerParameters.json');
+    const mixed = {...context, options:{...context.options,regionConditions}};
+    for (const layout of ['smart','structured']) for (const handlers of [false,true]) {
+      const name = layout + (handlers ? '-handlers' : '-parameters');
+      assert.equal(await generate(handlers ? source : 'iReview . C',layout,
+        handlers ? {options:{regionConditions}} : context),null);
+      const before = await exportData(name+'-before');
+      const message = await generate(source,layout,mixed);
+      assert.ok(before[handlers ? 'activityHandlers' : 'activityData']);
+      assert.match(message,/activityDeclaration.*dataBindings.*regionConditions/);
+      await evaluate(()=>document.querySelector('.activity-workspace #pa-dialog').close());
+      const after = await exportData(name+'-after');
+      for (const key of ['nodes','edges','regions','activityData','activityHandlers'])
+        assert.deepEqual(after[key],before[key]);
+      assert.deepEqual(after.meta.source,before.meta.source);
+    }
+    assert.deepEqual(runtimeErrors,[]);
+    console.log('PASS QA-MIX-02',artifacts);
+    return;
+  }
   if (process.argv.includes('--phase4') || process.argv.includes('--phase3') || process.argv.includes('--phase3-extra')) {
     await require('./activity-phase3.cjs')({artifacts,waitFor,command,moveEdgeRoute,generate,state,click,scope,selectNode,selectEdge,exportData,evaluate,undo,redo,download,setField,prop});
     assert.deepEqual(runtimeErrors,[]);

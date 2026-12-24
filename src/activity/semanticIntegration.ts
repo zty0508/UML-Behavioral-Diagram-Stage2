@@ -154,6 +154,13 @@ function inspectContext(value: unknown) {
     else if (data.length) legacyReason ??= `Context contains ${key}.`;
   }
   const opts = context.options;
+  if (isRecord(opts) && isRecord(opts.regionConditions)) {
+    const dataKeys = ['activityDeclaration', 'dataBindings'].filter(key => Object.hasOwn(opts, key));
+    if (dataKeys.length) {
+      activityError('UNSUPPORTED_CONTEXT', '$.context.options',
+        dataKeys.join('、') + ' 目前無法與 regionConditions 同時使用。請分開生成資料綁定圖與區域處理圖。');
+    }
+  }
   if (isRecord(opts) && opts.partitionBindings && Object.keys(opts).every(k=>k==='partitionBindings' || k==='dataBindings')) {
     legacyReason = 'Activity partition bindings';
   } else if (isRecord(opts) && Object.hasOwn(opts,'activityDeclaration') &&
