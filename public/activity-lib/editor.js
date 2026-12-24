@@ -1391,6 +1391,10 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
         <div class="row"><label>X / Y</label><div class="pair"><input type="number" data-field="x" value="${r1(n.x)}"><input type="number" data-field="y" value="${r1(n.y)}"></div></div>
         <div class="row"><label>寬 / 高</label><div class="pair"><input type="number" data-field="width" min="4" value="${r1(n.width)}"><input type="number" data-field="height" min="4" value="${r1(n.height)}"></div></div>
         <div class="muted small">進入 ${ins} 條、離開 ${outs} 條連線</div>
+        ${occurrence?.local?.arguments || occurrence?.local?.returnValue ? `<div data-action-values>
+          <div>Arguments（參數） ${esc(occurrence.local.arguments?.join(', ') ?? '—')}</div>
+          <div>Return value（回傳值） ${esc(occurrence.local.returnValue ?? '—')}</div>
+        </div>` : ''}
         ${actionLike && typeof opts.editInteraction === 'function' ? `<div class="btn-row"><button data-cmd="edit-interaction">${occurrence ? 'Edit Interaction（編輯共用定義）…' : 'Edit Interaction（編輯互動）…'}</button></div>` : ''}
         <div class="btn-row"><button data-cmd="connect-from">從此節點連線</button><button data-cmd="autosize">自動大小</button><button data-cmd="add-note">附加註解</button></div>
         ${dataMode() && n.type === 'action' && !regionOf ? '<button data-cmd="new-expansion">建立 Expansion Region</button>' : ''}
@@ -1774,8 +1778,11 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
           commit: draft => { commit(snapshot(), { doc: draft }); renderProps(); },
           isCurrent: () => state.doc === doc && state.projection === projection && state.revision === openingRevision && !destroyed,
           ...(node?.kind === 'action' && {
-            semanticDefinitions: projection.document.interactions,
-            renameShared: value => commitSemanticProperty({ type: 'shared-name', nodeId: s.id, value }),
+            semanticDocument: projection.document,
+            saveAction: value => {
+              commitSemanticProperty({ type: 'action-input', nodeId: s.id, value });
+              renderProps();
+            },
           }),
         });
         break;
