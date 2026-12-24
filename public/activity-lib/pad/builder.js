@@ -116,7 +116,7 @@
 
     addEdge(source, target, props = {}) {
       const edge = { id: this.nextId('e'), kind: props.kind || 'control', source, target };
-      for (const key of ['guard', 'constraint', 'label', 'route', 'bypass', 'sourcePin', 'targetPin', 'flowStyle', 'rateKind', 'rate', 'units']) {
+      for (const key of ['guard', 'constraint', 'loopBounds', 'label', 'route', 'bypass', 'sourcePin', 'targetPin', 'flowStyle', 'rateKind', 'rate', 'units']) {
         if (props[key] != null && props[key] !== '') edge[key] = props[key];
       }
       this.model.edges.push(edge);
@@ -459,9 +459,12 @@
       const decision = this.addNode('decision', '', {}, scope);
       this.addEdge(merge.id, decision.id);
       const cond = ast.cond ? stripBrackets(ast.cond) : 'repeat';
-      let constraint;
-      if (ast.max != null) constraint = ast.min != null ? `{min = ${ast.min}, max = ${ast.max}}` : `{max = ${ast.max}}`;
-      this.addEdge(decision.id, body.entry, { guard: `[${cond}]`, constraint });
+      const loopBounds = {};
+      if (ast.min != null) loopBounds.min = ast.min;
+      if (ast.max != null) loopBounds.max = ast.max;
+      this.addEdge(decision.id, body.entry, {
+        guard: '[' + cond + ']', loopBounds, constraint: loopBoundLabel(loopBounds),
+      });
       this.connect(body.exits.map((x) => ({ ...x, route: 'loopBack' })), merge.id);
       return {
         tree: { t: 'loop', merge: merge.id, decision: decision.id, body: body.tree },
@@ -845,6 +848,20 @@
       for (const p of parts) delete p.children;
     }
   }
+
+  // An empty record identifies the loop body edge even without explicit bounds.
+  function loopBoundLabel(bounds) {
+    if (!bounds || typeof bounds !== 'object' || Array.isArray(bounds) ||
+        Object.keys(bounds).some(key => key !== 'min' && key !== 'max')) fail('Invalid loop bounds');
+    const { min, max } = bounds;
+    if (min === undefined && max === undefined) return '';
+    const valid = n => Number.isSafeInteger(n) && n >= 0;
+    if (!valid(max) ||
+        (min !== undefined && (!valid(min) || min > max))) fail('Invalid loop bounds');
+    return '{' + (min === undefined ? '' : 'min = ' + min + ', ') + 'max = ' + max + '}';
+  }
+
+  AD.loopBoundLabel = loopBoundLabel;
 
   function buildActivityDiagram(ast, context) {
     return new Builder(context).finish(ast);

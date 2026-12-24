@@ -128,7 +128,8 @@ const valueOf = selector => evaluate(selector => document.querySelector(selector
 const canvasLabels = () => evaluate(() => [...document.querySelectorAll('.activity-workspace #canvas [data-layer=labels] text')]
   .map(text => text.textContent));
 async function setField(selector, value) {
-  await evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))));
+  // A double-click can schedule focusField('label') 30 ms after selection.
+  await evaluate(() => new Promise(resolve => setTimeout(resolve, 50)));
   await evaluate(selector => {
     const input = document.querySelector(selector);
     input.focus();
@@ -139,6 +140,7 @@ async function setField(selector, value) {
     await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
     await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
   }
+  assert.equal(await valueOf(selector), value, 'Chrome input ' + selector);
   await evaluate(() => document.activeElement.blur());
 }
 const exportData = async name => JSON.parse(readFileSync(await download('export-json', '.json', name), 'utf8'));

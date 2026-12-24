@@ -182,6 +182,13 @@ const exportData = async name => JSON.parse(readFileSync(await download('export-
   await waitFor('Activity startup', async () => (await state())?.nodes.length > 0);
   await tab('Activity Diagram');
 
+  if (process.argv.includes('--edge-constraint')) {
+    await require('./activity-edge-constraint.cjs')({ command, evaluate, generate, selectEdge, setField,
+      scope, prop, click, undo, redo, exportData, download, waitFor, attach, tab, state, artifacts });
+    assert.deepEqual(runtimeErrors, []);
+    console.log('PASS 6.13 Edge constraint', artifacts);
+    return;
+  }
   if (process.argv.includes('--actions') || process.argv.includes('--accept-event')) {
     await require('./activity-action-semantics.cjs')({ command, evaluate, attach, artifacts, tab, generate, selectNode,
       state, waitFor, exportData, setField, click, undo, redo, scope });

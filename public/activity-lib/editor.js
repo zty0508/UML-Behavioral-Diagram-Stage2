@@ -1422,6 +1422,11 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
         <div class="row"><label>Guard</label><input type="text" data-field="label" value="${esc(e.label || '')}" placeholder="例如 [approved]"></div>
         ${semanticProperty(s, 'label') ? `<p class="muted small" data-shared-guard ${hasSharedGuard(e) ? '' : 'hidden'}>此欄只修改這條控制流。其他連線會保留原本的共用條件。</p>` : ''}
         ${e.kind === 'object' ? rateFields(e) : ''}
+        ${e.loopBounds ? `<fieldset><legend>Loop bounds</legend>
+          <label class="row">Min<input type="text" inputmode="numeric" data-bound="min" value="${esc(e.loopBounds.min ?? '')}"></label>
+          <label class="row">Max<input type="text" inputmode="numeric" data-bound="max" value="${esc(e.loopBounds.max ?? '')}"></label>
+          <button data-cmd="apply-bounds">Apply bounds</button>
+          <button data-cmd="clear-bounds">Clear bounds</button></fieldset>` : ''}
         <div class="row"><label>限制</label><input type="text" data-field="constraint" value="${esc(e.constraint || '')}" placeholder="例如 {min = 1, max = 3}"></div>
         <div class="row"><label>名稱</label><input type="text" data-field="name" value="${esc(e.name || '')}" placeholder="例外型別 / 中斷名稱"></div>
         ${synced() && e.kind === 'control' ? '' : pinSel(a, 'sourcePin', 'out') + pinSel(b, 'targetPin', 'in')}
@@ -1671,6 +1676,7 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
           dataEndpoint(doc, ed, f, val);
           M.resetEdge(doc, ed);
         } else if (val) ed[f] = val; else delete ed[f];
+        if (f === 'kind' && val !== 'control') delete ed.loopBounds;
         if (f === 'sourcePin' || f === 'targetPin') M.resetEdge(doc, ed);
       } else if (s.kind === 'lane') {
         if (f === 'name') M.laneById(doc, s.id).name = val || '(unnamed)';
@@ -1690,6 +1696,25 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
   propsBox.addEventListener('click', e => {
     const cmd = e.target.dataset && e.target.dataset.cmd;
     const s = state.sel;
+    if ((cmd === 'apply-bounds' || cmd === 'clear-bounds') && s?.kind === 'edge') {
+      const edge = state.doc.edges.find(item => item.id === s.id);
+      if (!edge?.loopBounds) return;
+      const bounds = {};
+      try {
+        if (cmd === 'apply-bounds') {
+          for (const field of propsBox.querySelectorAll('[data-bound]')) {
+            const value = field.value.trim();
+            if (!value) continue;
+            if (!/^\d+$/.test(value)) throw Error('Invalid loop bounds');
+            bounds[field.dataset.bound] = Number(value);
+          }
+        }
+        UML.PrettyAD.loopBoundLabel(bounds);
+        mutate(() => { edge.loopBounds = bounds; });
+        renderProps();
+      } catch (err) { toast(err.message, 5000); }
+      return;
+    }
     if (cmd === 'apply-action' && s?.kind === 'node') {
       try {
         const node = M.nodeById(state.doc, s.id);
@@ -2031,6 +2056,11 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
 
   function freshProjection() {
     if (HU.active()) return toast('請先完成子活動編輯。');
+    // Legacy loops have no semantic document. Rebuild placement from PA, keeping edited edges.
+    if ((!state.projection || state.projection.path === 'legacy') &&
+        state.doc.meta.source?.processAlgebra && state.doc.edges.some(edge => edge.loopBounds)) {
+      return runStructuredLayout($('#fresh-layout').value);
+    }
     if (!['handlers', 'branches', 'data', 'partitions'].includes(state.projection?.path) && !synced()) return toast('此圖缺少同步語意，請使用一般排版。', 5000);
     try {
       const layout = $('#fresh-layout').value;
@@ -2063,7 +2093,7 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
     } catch (error) { toast('重新投影失敗：' + error.message, 5000); }
   }
 
-  function runStructuredLayout() {
+  function runStructuredLayout(loopLayout) {
     const src = state.doc.meta.source;
     if (!src || !src.processAlgebra) return;
     if (partitionMode()) return applyPartition(state.projection,'structured');
@@ -2077,12 +2107,16 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
       const input = dataMode() || state.projection?.path === 'branches'
         ? opts.semantic.fresh(state.projection, 'structured', UML)
         : projection ? opts.semantic.draw(projection.document, src.processAlgebra, src.context, 'structured', UML)
-        : UML.fromProcessAlgebra(src.processAlgebra, src.context, 'structured');
+        : UML.fromProcessAlgebra(src.processAlgebra, src.context, loopLayout || 'structured');
       fresh = M.prepare(input).doc;
     } catch (err) { toast('結構化排版失敗：' + err.message, 5000); return; }
     const doc = state.doc;
     const ids = list => list.map(o => o.id).sort().join('\u0001');
     const same = ids(doc.nodes) === ids(fresh.nodes) && ids(doc.edges) === ids(fresh.edges) && ids(doc.lanes) === ids(fresh.lanes);
+    if (loopLayout && (!same || doc.edges.some(edge => !fresh.edges.some(f =>
+        f.id === edge.id && f.from === edge.from && f.to === edge.to && f.kind === edge.kind)))) {
+      return toast('Loop structure changed. Use Smart Layout.', 5000);
+    }
     if (!same && !confirm('圖的結構已和原本的程序代數不同（新增或刪除過節點、連線或泳道）。結構化排版會依程序代數重建整張圖，之後加入的元素會消失（可用「復原」還原）。確定？')) return;
     mutate(() => {
       if (same) {
@@ -2097,10 +2131,11 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
         fresh.meta = Object.assign({}, doc.meta, { source: src });
         state.doc = fresh;
       }
-      state.doc.meta.layoutState = 'structured';
+      state.doc.meta.layoutState = loopLayout === 'smart' ? 'auto' : 'structured';
       delete state.doc.meta.autoMetrics;
     }, { keepState: true });
     validateSelection(); renderProps(); fit();
+    if (loopLayout) return toast('Loop layout · ' + loopLayout);
     toast('已套用結構化排版（PrettyAD）');
   }
 
