@@ -1,0 +1,73 @@
+{
+  "candidate": "0a236f5",
+  "observations": {
+    "draft": {
+      "loaded": "Ship",
+      "inspector": "OldDraft",
+      "afterSave": "OldDraft"
+    },
+    "cycle": {
+      "expression": "ref Acquire",
+      "message": "Recursive reference to Relay cannot be displayed by the current checker."
+    },
+    "conflict": {
+      "deleted": true,
+      "writeBlocked": true
+    },
+    "pins": {
+      "overflow": 0,
+      "expected": {
+        "kind": "operation",
+        "operation": "send",
+        "signature": "send(Box)",
+        "operationRefId": "op4",
+        "receiverRoleId": "desk",
+        "arguments": [
+          "boxWithLongUnbrokenArgumentNameForNarrowInspector"
+        ],
+        "returnValue": "receipt",
+        "argumentPins": [
+          "n2.in.box"
+        ],
+        "resultPin": "n2.out.receipt"
+      }
+    },
+    "tab": {
+      "afterReturn": null,
+      "dialogs": []
+    },
+    "invalid": {
+      "duplicateRejected": true,
+      "unchanged": true
+    },
+    "legacy": {
+      "noExchange": true,
+      "weight": "batchSize"
+    }
+  },
+  "control1772ce7": {
+    "draft": {
+      "loaded": "Ship",
+      "inspector": "OldDraft",
+      "afterSave": "OldDraft"
+    },
+    "tab": {
+      "afterReturn": "UnsavedEdit",
+      "dialogs": []
+    }
+  },
+  "P3": {
+    "B": {
+      "id": "P3",
+      "name": "Ship",
+      "expression": "iShip . C",
+      "references": []
+    },
+    "after": {
+      "id": "P3",
+      "name": "OldDraft",
+      "expression": "iShip . C",
+      "references": []
+    }
+  }
+}
