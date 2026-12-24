@@ -1,0 +1,1058 @@
+{
+  "format": "uml-behavioral-project",
+  "version": 1,
+  "activeDiagram": "activity",
+  "diagrams": {
+    "state-machine": {
+      "format": "state-machine-diagram",
+      "version": 2,
+      "schemaVersion": "1.1",
+      "layoutApplied": true,
+      "nodes": [
+        {
+          "umlKind": "pseudostate",
+          "pseudostateKind": "initial",
+          "label": "",
+          "anonymous": true,
+          "id": "start",
+          "regionId": null,
+          "x": 0,
+          "y": 222,
+          "width": 24,
+          "height": 24,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "pseudostate",
+          "pseudostateKind": "initial",
+          "label": "",
+          "anonymous": true,
+          "id": "control-start",
+          "regionId": "control-region",
+          "x": 160,
+          "y": 209.5,
+          "width": 24,
+          "height": 24,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "pseudostate",
+          "pseudostateKind": "initial",
+          "label": "",
+          "anonymous": true,
+          "id": "motion-start",
+          "regionId": "motion-region",
+          "x": 320,
+          "y": 163.5,
+          "width": 24,
+          "height": 24,
+          "isUserCreated": false
+        },
+        {
+          "behaviors": {
+            "do": [
+              "step()"
+            ],
+            "defer": [
+              "pause",
+              "inspect"
+            ]
+          },
+          "umlKind": "state",
+          "label": "Move",
+          "anonymous": false,
+          "id": "move",
+          "regionId": "motion-region",
+          "x": 444,
+          "y": 131,
+          "width": 100,
+          "height": 89,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "final",
+          "label": "",
+          "anonymous": true,
+          "id": "motion-end",
+          "regionId": "motion-region",
+          "x": 644,
+          "y": 163.5,
+          "width": 24,
+          "height": 24,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "pseudostate",
+          "pseudostateKind": "initial",
+          "label": "",
+          "anonymous": true,
+          "id": "calibration-start",
+          "regionId": "calibration-region",
+          "x": 320,
+          "y": 272,
+          "width": 24,
+          "height": 24,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "state",
+          "label": "Calibrate",
+          "anonymous": false,
+          "id": "calibrate",
+          "regionId": "calibration-region",
+          "x": 444,
+          "y": 260,
+          "width": 100,
+          "height": 48,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "final",
+          "label": "",
+          "anonymous": true,
+          "id": "calibration-end",
+          "regionId": "calibration-region",
+          "x": 644,
+          "y": 272,
+          "width": 24,
+          "height": 24,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "final",
+          "label": "",
+          "anonymous": true,
+          "id": "control-end",
+          "regionId": "control-region",
+          "x": 804,
+          "y": 209.5,
+          "width": 24,
+          "height": 24,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "pseudostate",
+          "pseudostateKind": "initial",
+          "label": "",
+          "anonymous": true,
+          "id": "monitor-start",
+          "regionId": "monitor-region",
+          "x": 160,
+          "y": 396,
+          "width": 24,
+          "height": 24,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "state",
+          "label": "",
+          "anonymous": true,
+          "id": "sample",
+          "regionId": "monitor-region",
+          "x": 284,
+          "y": 384,
+          "width": 100,
+          "height": 48,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "final",
+          "label": "",
+          "anonymous": true,
+          "id": "monitor-end",
+          "regionId": "monitor-region",
+          "x": 484,
+          "y": 396,
+          "width": 24,
+          "height": 24,
+          "isUserCreated": false
+        },
+        {
+          "umlKind": "final",
+          "label": "",
+          "anonymous": true,
+          "id": "end",
+          "regionId": null,
+          "x": 964,
+          "y": 222,
+          "width": 24,
+          "height": 24,
+          "isUserCreated": false
+        }
+      ],
+      "edges": [
+        {
+          "id": "motion-begin",
+          "source": "motion-start",
+          "target": "move",
+          "waypoints": [],
+          "isUserCreated": false
+        },
+        {
+          "triggers": [
+            "done"
+          ],
+          "id": "motion-done",
+          "source": "move",
+          "target": "motion-end",
+          "waypoints": [],
+          "isUserCreated": false
+        },
+        {
+          "id": "calibration-begin",
+          "source": "calibration-start",
+          "target": "calibrate",
+          "waypoints": [],
+          "isUserCreated": false
+        },
+        {
+          "triggers": [
+            "calibrated"
+          ],
+          "id": "calibration-done",
+          "source": "calibrate",
+          "target": "calibration-end",
+          "waypoints": [],
+          "isUserCreated": false
+        },
+        {
+          "id": "control-begin",
+          "source": "control-start",
+          "target": "control",
+          "waypoints": [],
+          "isUserCreated": false
+        },
+        {
+          "id": "control-done",
+          "source": "control",
+          "target": "control-end",
+          "waypoints": [],
+          "isUserCreated": false
+        },
+        {
+          "id": "monitor-begin",
+          "source": "monitor-start",
+          "target": "sample",
+          "waypoints": [],
+          "isUserCreated": false
+        },
+        {
+          "triggers": [
+            "done"
+          ],
+          "guard": "ok",
+          "effect": "flush()",
+          "id": "monitor-stop",
+          "source": "sample",
+          "target": "monitor-end",
+          "waypoints": [],
+          "isUserCreated": false,
+          "labelOffset": {
+            "x": 0,
+            "y": 49
+          }
+        },
+        {
+          "id": "begin",
+          "source": "start",
+          "target": "operating",
+          "waypoints": [],
+          "isUserCreated": false
+        },
+        {
+          "id": "finish",
+          "source": "operating",
+          "target": "end",
+          "waypoints": [],
+          "isUserCreated": false
+        }
+      ],
+      "regions": [
+        {
+          "behaviors": {
+            "entry": [
+              "prepare()"
+            ],
+            "exit": [
+              "release()"
+            ],
+            "invariant": "active == true"
+          },
+          "label": "Operating",
+          "anonymous": false,
+          "id": "operating",
+          "parentId": null,
+          "role": "composite",
+          "x": 124,
+          "y": 0,
+          "width": 740,
+          "height": 468,
+          "collapsed": false,
+          "collapsedRadius": 36
+        },
+        {
+          "id": "control-region",
+          "parentId": "operating",
+          "label": "",
+          "anonymous": true,
+          "role": "orthogonal-region",
+          "x": 140,
+          "y": 79,
+          "width": 708,
+          "height": 285,
+          "collapsed": false,
+          "collapsedRadius": 36
+        },
+        {
+          "label": "",
+          "anonymous": true,
+          "id": "control",
+          "parentId": "control-region",
+          "role": "composite",
+          "x": 284,
+          "y": 99,
+          "width": 420,
+          "height": 245,
+          "collapsed": false,
+          "collapsedRadius": 36
+        },
+        {
+          "id": "motion-region",
+          "parentId": "control",
+          "label": "",
+          "anonymous": true,
+          "role": "orthogonal-region",
+          "x": 300,
+          "y": 111,
+          "width": 388,
+          "height": 129,
+          "collapsed": false,
+          "collapsedRadius": 36
+        },
+        {
+          "id": "calibration-region",
+          "parentId": "control",
+          "label": "Calibration",
+          "anonymous": false,
+          "role": "orthogonal-region",
+          "x": 300,
+          "y": 240,
+          "width": 388,
+          "height": 88,
+          "collapsed": false,
+          "collapsedRadius": 36,
+          "separatorSegments": [
+            [
+              {
+                "x": 284,
+                "y": 240
+              },
+              {
+                "x": 444.49,
+                "y": 240
+              }
+            ],
+            [
+              {
+                "x": 543.51,
+                "y": 240
+              },
+              {
+                "x": 704,
+                "y": 240
+              }
+            ]
+          ]
+        },
+        {
+          "id": "monitor-region",
+          "parentId": "operating",
+          "label": "Monitoring",
+          "anonymous": false,
+          "role": "orthogonal-region",
+          "x": 140,
+          "y": 364,
+          "width": 708,
+          "height": 88,
+          "collapsed": false,
+          "collapsedRadius": 36,
+          "separatorSegments": [
+            [
+              {
+                "x": 124,
+                "y": 364
+              },
+              {
+                "x": 447.9,
+                "y": 364
+              }
+            ],
+            [
+              {
+                "x": 540.1,
+                "y": 364
+              },
+              {
+                "x": 864,
+                "y": 364
+              }
+            ]
+          ]
+        }
+      ],
+      "metadata": {
+        "smdId": "nested",
+        "smdOwners": {
+          "motion-begin": "motion-region",
+          "motion-done": "motion-region",
+          "calibration-begin": "calibration-region",
+          "calibration-done": "calibration-region",
+          "control-begin": "control-region",
+          "control-done": "control-region",
+          "monitor-begin": "monitor-region",
+          "monitor-stop": "monitor-region",
+          "begin": null,
+          "finish": null
+        },
+        "smdOriginalCommonOwners": {
+          "motion-begin": "motion-region",
+          "motion-done": "motion-region",
+          "calibration-begin": "calibration-region",
+          "calibration-done": "calibration-region",
+          "control-begin": "control-region",
+          "control-done": "control-region",
+          "monitor-begin": "monitor-region",
+          "monitor-stop": "monitor-region",
+          "begin": null,
+          "finish": null
+        },
+        "modelId": "969b4f3e-388e-437c-86c7-cce742ebc5e8",
+        "referenceDefinitions": []
+      },
+      "meta": {
+        "name": "uml-nested-orthogonal"
+      }
+    },
+    "sequence": {
+      "format": "sequence-diagram",
+      "version": 1,
+      "diagramId": "demo-sequence-1",
+      "lifelines": [
+        {
+          "id": "E",
+          "x": 100
+        },
+        {
+          "id": "C",
+          "x": 260
+        },
+        {
+          "id": "D",
+          "x": 420
+        },
+        {
+          "id": "A",
+          "x": 580
+        },
+        {
+          "id": "B",
+          "x": 740
+        },
+        {
+          "id": "F",
+          "x": 900
+        }
+      ],
+      "messages": [
+        {
+          "id": "occ1",
+          "interaction": "i1",
+          "sender": "A",
+          "receiver": "B",
+          "y": 172
+        },
+        {
+          "id": "occ2",
+          "interaction": "i2",
+          "sender": "B",
+          "receiver": "F",
+          "y": 232
+        },
+        {
+          "id": "occ3",
+          "interaction": "i3",
+          "sender": "C",
+          "receiver": "D",
+          "y": 368
+        },
+        {
+          "id": "occ4",
+          "interaction": "i4",
+          "sender": "D",
+          "receiver": "E",
+          "y": 428
+        },
+        {
+          "id": "occ5",
+          "interaction": "i1",
+          "sender": "A",
+          "receiver": "F",
+          "y": 530
+        },
+        {
+          "id": "occ6",
+          "interaction": "i7",
+          "sender": "C",
+          "receiver": "E",
+          "y": 620
+        }
+      ],
+      "fragments": [
+        {
+          "id": "frag_alt_1",
+          "type": "alt",
+          "origin": "generated",
+          "x": 528,
+          "y": 88,
+          "width": 424,
+          "height": 466,
+          "messageIds": [
+            "occ1",
+            "occ2",
+            "occ5"
+          ],
+          "interactions": []
+        },
+        {
+          "id": "frag_par_1",
+          "type": "par",
+          "origin": "generated",
+          "x": 60,
+          "y": 318,
+          "width": 400,
+          "height": 134,
+          "messageIds": [
+            "occ3",
+            "occ4"
+          ],
+          "interactions": []
+        },
+        {
+          "id": "frag_ignore_1",
+          "type": "ignore",
+          "origin": "generated",
+          "x": 48,
+          "y": 284,
+          "width": 424,
+          "height": 360,
+          "messageIds": [
+            "occ3",
+            "occ4",
+            "occ6"
+          ],
+          "interactions": [
+            "i3",
+            "i7"
+          ]
+        },
+        {
+          "id": "frag_consider_1",
+          "type": "consider",
+          "origin": "generated",
+          "x": 540,
+          "y": 122,
+          "width": 400,
+          "height": 134,
+          "messageIds": [
+            "occ1",
+            "occ2"
+          ],
+          "interactions": [
+            "i1",
+            "i2"
+          ]
+        }
+      ],
+      "layoutMeta": {
+        "orderingMethod": "exhaustive",
+        "cost": {
+          "total": 24,
+          "fragmentWidth": 8,
+          "messageLength": 8,
+          "unwantedLifelines": 0
+        }
+      },
+      "navigation": {
+        "frames": {},
+        "depth": null,
+        "viewport": {
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "externalContext": true,
+        "localLayouts": {}
+      }
+    },
+    "activity": {
+      "format": "activity-diagram-layout",
+      "version": 2,
+      "meta": {
+        "activity": {
+          "version": 1,
+          "id": "review",
+          "name": "Review reports",
+          "parameters": [
+            {
+              "id": "draft",
+              "name": "Draft",
+              "direction": "in",
+              "typeId": "Report"
+            },
+            {
+              "id": "revision",
+              "name": "Revision",
+              "direction": "in",
+              "typeId": "Report",
+              "streaming": true
+            },
+            {
+              "id": "approved",
+              "name": "Approved",
+              "direction": "out",
+              "typeId": "Report"
+            }
+          ]
+        },
+        "dataLayout": "structured",
+        "source": {
+          "processAlgebra": "iReview . C",
+          "context": {
+            "interactions": {
+              "iReview": {
+                "inputs": [
+                  "item : Report"
+                ],
+                "label": "Review",
+                "outputs": [
+                  "result : Report"
+                ]
+              }
+            },
+            "options": {
+              "activityDeclaration": {
+                "id": "review",
+                "name": "Review reports",
+                "parameters": [
+                  {
+                    "direction": "in",
+                    "id": "draft",
+                    "name": "Draft",
+                    "typeId": "Report"
+                  },
+                  {
+                    "direction": "in",
+                    "id": "revision",
+                    "name": "Revision",
+                    "typeId": "Report"
+                  },
+                  {
+                    "direction": "out",
+                    "id": "approved",
+                    "name": "Approved",
+                    "typeId": "Report"
+                  }
+                ],
+                "version": 1
+              },
+              "dataBindings": {
+                "edges": [
+                  {
+                    "from": "source",
+                    "id": "read",
+                    "to": "iReview"
+                  },
+                  {
+                    "from": "iReview",
+                    "id": "write",
+                    "to": "destination"
+                  }
+                ],
+                "nodes": [
+                  {
+                    "id": "source",
+                    "parameterId": "draft",
+                    "type": "object"
+                  },
+                  {
+                    "id": "destination",
+                    "parameterId": "approved",
+                    "type": "object"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "layoutState": "modified",
+        "processAlgebraSynchronized": true,
+        "sourceStale": true,
+        "savedAt": "2026-12-24T14:14:49.574Z",
+        "name": "edited"
+      },
+      "lanes": [
+        {
+          "id": "main",
+          "implicit": true,
+          "order": 0,
+          "name": "",
+          "width": 641,
+          "x": 0,
+          "height": 304
+        }
+      ],
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "action",
+          "interaction": "iReview",
+          "label": "Review",
+          "lane": "main",
+          "pins": [
+            {
+              "id": "n1.in.item",
+              "name": "item",
+              "dir": "in",
+              "type": "Report",
+              "side": "left",
+              "offset": 0
+            },
+            {
+              "id": "n1.out.result",
+              "name": "result",
+              "dir": "out",
+              "type": "Report",
+              "side": "right",
+              "offset": 0
+            }
+          ],
+          "width": 96,
+          "height": 40,
+          "x": 272.964,
+          "y": 142
+        },
+        {
+          "id": "n2",
+          "type": "initial",
+          "lane": "main",
+          "label": "",
+          "width": 18,
+          "height": 18,
+          "x": 239.009,
+          "y": 63
+        },
+        {
+          "id": "n3",
+          "type": "connector",
+          "label": "C",
+          "lane": "main",
+          "continuation": true,
+          "width": 24,
+          "height": 24,
+          "x": 222.2745,
+          "y": 240
+        },
+        {
+          "id": "source",
+          "type": "object",
+          "label": "Revision",
+          "lane": "main",
+          "parameterId": "revision",
+          "objectType": "Report",
+          "width": 126,
+          "height": 50,
+          "x": 13.274499999999989,
+          "y": 142.5
+        },
+        {
+          "id": "destination",
+          "type": "object",
+          "label": "Approved",
+          "lane": "main",
+          "parameterId": "approved",
+          "objectType": "Report",
+          "width": 132,
+          "height": 36,
+          "x": 448.96399999999994,
+          "y": 149.5
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "n2",
+          "to": "n1",
+          "kind": "control",
+          "waypoints": [
+            {
+              "x": 248.009,
+              "y": 128
+            },
+            {
+              "x": 320.964,
+              "y": 128
+            }
+          ],
+          "manual": false,
+          "sourcePort": {
+            "side": "bottom",
+            "ratio": 0.5
+          },
+          "targetPort": {
+            "side": "top",
+            "ratio": 0.5
+          }
+        },
+        {
+          "id": "e2",
+          "from": "n1",
+          "to": "n3",
+          "kind": "control",
+          "waypoints": [
+            {
+              "x": 320.964,
+              "y": 226
+            },
+            {
+              "x": 234.2745,
+              "y": 226
+            }
+          ],
+          "manual": false,
+          "sourcePort": {
+            "side": "bottom",
+            "ratio": 0.5
+          },
+          "targetPort": {
+            "side": "top",
+            "ratio": 0.5
+          }
+        },
+        {
+          "id": "read",
+          "from": "source",
+          "to": "n1",
+          "kind": "object",
+          "targetPin": "n1.in.item",
+          "waypoints": [
+            {
+              "x": 225.009,
+              "y": 167.5
+            },
+            {
+              "x": 225.009,
+              "y": 162
+            }
+          ],
+          "manual": false,
+          "sourcePort": {
+            "side": "right",
+            "ratio": 0.5
+          },
+          "targetPort": {
+            "side": "left",
+            "ratio": 0.5,
+            "out": 10,
+            "pin": "n1.in.item"
+          },
+          "weight": "batchSize",
+          "probability": 0,
+          "rateKind": "continuous",
+          "rate": "5",
+          "units": "Hz"
+        },
+        {
+          "id": "write",
+          "from": "n1",
+          "to": "destination",
+          "kind": "object",
+          "sourcePin": "n1.out.result",
+          "waypoints": [
+            {
+              "x": 413.96399999999994,
+              "y": 162
+            },
+            {
+              "x": 413.96399999999994,
+              "y": 167.5
+            }
+          ],
+          "manual": false,
+          "sourcePort": {
+            "side": "right",
+            "ratio": 0.5,
+            "out": 10,
+            "pin": "n1.out.result"
+          },
+          "targetPort": {
+            "side": "left",
+            "ratio": 0.5
+          }
+        }
+      ],
+      "regions": [],
+      "notes": [],
+      "activityData": {
+        "version": 1,
+        "graph": {
+          "nodes": [
+            {
+              "id": "n1",
+              "type": "action",
+              "interaction": "iReview",
+              "label": "Review",
+              "lane": "main",
+              "pins": [
+                {
+                  "id": "n1.in.item",
+                  "name": "item",
+                  "dir": "in",
+                  "type": "Report",
+                  "side": "left",
+                  "offset": 0
+                },
+                {
+                  "id": "n1.out.result",
+                  "name": "result",
+                  "dir": "out",
+                  "type": "Report",
+                  "side": "right",
+                  "offset": 0
+                }
+              ]
+            },
+            {
+              "id": "n2",
+              "type": "initial",
+              "lane": "main"
+            },
+            {
+              "id": "n3",
+              "type": "connector",
+              "label": "C",
+              "lane": "main",
+              "continuation": true
+            },
+            {
+              "id": "source",
+              "type": "object",
+              "label": "Revision",
+              "lane": "main",
+              "parameterId": "revision",
+              "objectType": "Report"
+            },
+            {
+              "id": "destination",
+              "type": "object",
+              "label": "Approved",
+              "lane": "main",
+              "parameterId": "approved",
+              "objectType": "Report"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "n2",
+              "to": "n1",
+              "kind": "control"
+            },
+            {
+              "id": "e2",
+              "from": "n1",
+              "to": "n3",
+              "kind": "control"
+            },
+            {
+              "id": "read",
+              "from": "source",
+              "to": "n1",
+              "kind": "object",
+              "targetPin": "n1.in.item",
+              "weight": "batchSize",
+              "probability": 0,
+              "rateKind": "continuous",
+              "rate": "5",
+              "units": "Hz"
+            },
+            {
+              "id": "write",
+              "from": "n1",
+              "to": "destination",
+              "kind": "object",
+              "sourcePin": "n1.out.result"
+            }
+          ],
+          "regions": [],
+          "lanes": [
+            {
+              "id": "main",
+              "implicit": true,
+              "order": 0,
+              "name": ""
+            }
+          ],
+          "notes": [],
+          "meta": {
+            "activity": {
+              "version": 1,
+              "id": "review",
+              "name": "Review reports",
+              "parameters": [
+                {
+                  "id": "draft",
+                  "name": "Draft",
+                  "direction": "in",
+                  "typeId": "Report"
+                },
+                {
+                  "id": "revision",
+                  "name": "Revision",
+                  "direction": "in",
+                  "typeId": "Report",
+                  "streaming": true
+                },
+                {
+                  "id": "approved",
+                  "name": "Approved",
+                  "direction": "out",
+                  "typeId": "Report"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "block-definition": {
+      "format": "block-definition-diagram",
+      "version": 1,
+      "blocks": [],
+      "relationships": []
+    },
+    "interaction-overview": {
+      "format": "interaction-overview-diagram",
+      "version": 1,
+      "nodes": [],
+      "flows": []
+    },
+    "internal-block": {
+      "format": "internal-block-diagram",
+      "version": 1,
+      "blockName": "System",
+      "parts": [],
+      "ports": [],
+      "connectors": []
+    }
+  }
+}

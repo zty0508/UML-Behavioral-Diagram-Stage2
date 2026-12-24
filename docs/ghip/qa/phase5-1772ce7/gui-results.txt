@@ -1,0 +1,7 @@
+1772ce7 / Chrome / QA runner
+combined: controls OK
+smart: Activity generation cannot apply the supplied layout/behavior options.
+structured: Activity generation cannot apply the supplied layout/behavior options.
+AssertionError: Combined options rejected
+PASS handler
+PASS mixed
