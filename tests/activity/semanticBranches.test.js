@@ -19,6 +19,24 @@ const ofKind = (doc, kind) => doc.nodes.find(n => n.type === kind);
 const choices = doc => doc.edges.filter(e => e.from === ofKind(doc, 'decision').id);
 
 describe('C branch identities', () => {
+  it.each(['smart', 'structured'])('5.1 generates exactly one entry for decisions, forks and loops (%s)', layout => {
+    for (const pa of [source, '(loop[retry]: i1 . C) >> i2 . C']) {
+      const { doc, projection } = start(layout, pa, pa === source ? context : {});
+      const initial = ofKind(doc, 'initial').id;
+      const target = ofKind(doc, pa === source ? 'decision' : 'merge').id;
+      for (const graph of [doc, model.prepare(freshActivity(projection, layout, uml)).doc]) {
+        expect(graph.nodes.filter(n => n.type === 'initial').map(n => n.id)).toEqual([initial]);
+        expect(graph.edges.filter(e => e.to === initial)).toHaveLength(0);
+        expect(graph.edges.filter(e => e.from === initial)).toEqual([
+          expect.objectContaining({ kind: 'control', to: target }),
+        ]);
+        if (pa === source) {
+          for (const kind of ['fork', 'join', 'activityFinal']) expect(ofKind(graph, kind)).toBeDefined();
+        }
+      }
+    }
+  });
+
   it.each(['smart', 'structured'])('persists choices, join and continuing operands (%s)', layout => {
     const { doc, projection } = start(layout);
     expect(projection.path).toBe('branches');

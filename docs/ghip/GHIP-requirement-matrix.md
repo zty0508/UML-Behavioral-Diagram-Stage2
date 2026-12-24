@@ -4,9 +4,9 @@
 
 | 整列狀態 | 筆數 |
 | --- | ---: |
-| VERIFIED | 50 |
+| VERIFIED | 51 |
 | IMPLEMENTED BUT UNVERIFIED | 0 |
-| PARTIAL | 16 |
+| PARTIAL | 15 |
 | MISSING | 2 |
 | BLOCKED | 0 |
 | 合計 | 68 |
@@ -56,7 +56,7 @@ V 表示 VERIFIED，有執行證據。U 表示 IMPLEMENTED BUT UNVERIFIED，有�
 
 | ID | 原功能名 | Required result | 語意 | 生成 | 繪製 | GUI | 儲存 | Fresh | 整列 | 測試 | 來源 | 限制與範圍 | 下一步 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 5.1 | Initial node | Generate the correct entry automatically. Preserve the entry of a nested activity. | V | V | V | V | V | V | PARTIAL | E,B,H | S,H | 基本入口及子活動成員可保留，未驗證嵌套入口完整生成。 | 加入多層入口 fresh 驗收。 |
+| 5.1 | Initial node | Generate the correct entry automatically. Preserve the entry of a nested activity. | V | V | V | V | V | V | VERIFIED | [5.1 驗收](initial-node.md) | S,H | 自動生成唯一入口，三層子活動的入口、父層及控制流在重開與雙版重建後保留。 | — | |
 | 5.2 | Flow final | Draw the circle containing an X. A terminated branch must not acquire an outgoing edge to the merge. | V | V | V | V | V | V | VERIFIED | C6,E,P,C | S,L | 三路選擇與平行分支的局部終止皆無出邊。 | 補迴圈混合情境。 |
 | 5.3 | Activity final | Use the bullseye where activityFinal governs termination. Keep other final nodes unaffected. | V | V | V | V | V | V | VERIFIED | E,P,C,L28 | S,L | 已驗證兩種 final 的差異和既有 activityFinal 屬性。 | 補上嵌套控制流生成。 |
 | 5.4 | Continuation | Connect C or © to the enclosing continuation. Reuse the connector where it remains exposed. | V | V | V | V | V | V | VERIFIED | [驗收](HANDOFF-continuation-binding.md) | S,L | 保存 | 見整合驗收。 |

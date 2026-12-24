@@ -182,6 +182,13 @@ const exportData = async name => JSON.parse(readFileSync(await download('export-
   await waitFor('Activity startup', async () => (await state())?.nodes.length > 0);
   await tab('Activity Diagram');
 
+  if (process.argv.includes('--initial-node')) {
+    await require('./activity-initial-node.cjs')({ command, evaluate, attach, artifacts, tab, generate,
+      state, waitFor, exportData, click, undo, redo, scope });
+    assert.deepEqual(runtimeErrors, []);
+    console.log('PASS 5.1 nested initial nodes', artifacts);
+    return;
+  }
   if (process.argv.includes('--decision-input-behavior')) {
     await require('./activity-decision-input-behavior.cjs')({ command, evaluate, attach, artifacts, tab, generate,
       selectEdge, selectNode, state, waitFor, exportData, download, setField, click, undo, redo, scope });

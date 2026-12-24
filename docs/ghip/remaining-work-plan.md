@@ -1,12 +1,12 @@
-# GHIP 整合後的 20 項待辦清單
+# GHIP 整合後的 17 項待辦清單
 
-依[需求矩陣](GHIP-requirement-matrix.md)逐列核對。68 項中，48 項已驗證、16 項部分完成、4 項尚未實作。詳見[整合驗收](final-integration.md)。
+依[需求矩陣](GHIP-requirement-matrix.md)逐列核對。68 項中，51 項已驗證、15 項部分完成、2 項尚未實作。詳見[第二輪整合](integration-round2.md)及 [5.1 驗收](initial-node.md)。
 
 ## 建議順序
 
-1. [7.1 巢狀結構節點](final-integration.md) 已驗證。接著比對 7.2、4.9、6.13、9.6 的遠端提交與整合分支。
+1. [7.1 巢狀結構節點](final-integration.md) 已驗證。接著比對 7.2、4.9、6.13 的遠端提交與整合分支。
 2. [9.9 本機驗收](streaming-parameters/README.md)已通過，仍需確認跨組參數格式及 7.5 的集合與元素型別 ID。
-3. 補 5.6、9.6～9.8。同步確認事件、條件、操作與例外型別的跨組識別。
+3. 補 5.6、9.8。同步確認事件、條件、操作與例外型別的跨組識別。
 
 ## 第 4 節（4 項）
 
@@ -17,11 +17,10 @@
 | 4.8 | Operation call | 部分完成 | 共用操作資訊尚未成為 AD operation reference。 | 分離 operation 與 behavior 的 ID。 |
 | 4.9 | Action labels and parameters | 部分完成 | 共用名稱與個別標籤可分開，缺 argument、result 綁定。 | 連接參數至共用 Inspector。 |
 
-## 第 5 節（2 項）
+## 第 5 節（1 項）
 
 | 編號 | 需求 | 狀態 | 現況 | 下一步 |
 | --- | --- | --- | --- | --- |
-| 5.1 | Initial node | 部分完成 | 基本入口及子活動成員可保留，未驗證嵌套入口完整生成。 | 加入多層入口 fresh 驗收。 |
 | 5.6 | Weak sequence | 尚未實作 | 共用符號不足以表示弱序依賴。 | 與 parser 組確認 seq 的依賴輸入。 |
 
 ## 第 6 節（1 項）
@@ -49,11 +48,9 @@
 | 8.5 | Noninterrupting accept | 部分完成 | 普通接收保留 scope、控制流及處理端點。 | 補 GUI 重綁及正式事件對照。 |
 | 8.6 | Exception handler | 部分完成 | 已保存受保護區域、例外邊與具型別的輸入 Pin。 | 確認共用型別 ID 與作用範圍編輯。 |
 
-## 第 9 節（4 項）
+## 第 9 節（2 項）
 
 | 編號 | 需求 | 狀態 | 現況 | 下一步 |
 | --- | --- | --- | --- | --- |
 | 9.3 | Other specialized actions | 部分完成 | 現有 action 種類未涵蓋物件、變數與值。 | 與 library 組列舉 kind 和 typed pin。 |
-| 9.6 | Transformation behavior | 尚未實作 | 無轉換與前後型別。 | 保存 transformation ID 和型別。 |
-| 9.7 | Decision input behavior | 尚未實作 | decision 計算與 guard 未區分。 | 定義 decision input behavior。 |
 | 9.8 | Decision input flow | 尚未實作 | 缺專用輸入流角色。 | 重接時保留 decision input edge ID。 |
