@@ -1424,8 +1424,22 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
     }
     const a = n.invocation;
     if (!a) return '';
-    const keys = a.kind==='operation' ? ['operation','signature','operationRefId','receiverRoleId','receiverTypeId'] : ['reference'];
-    return '<fieldset><legend>'+esc(a.kind)+'</legend>'+[...keys,'arguments','returnValue'].map(k=>
+    const context = n.libraryBinding && a.kind==='operation' && JSON.parse(state.projection.contextKey);
+    const shared = context?.library?.interactions.find(i=>i.id===n.libraryBinding.interactionId);
+    const site = shared?.operationRefId && context.library.usages.find(u=>u.id===n.libraryBinding.usageId)
+      ?.sites.find(s=>s.id===n.usageId);
+    const linked = context?.processId && site?.processId===context.processId;
+    const keys = linked ? (shared.signature==null ? ['signature'] : []) :
+      a.kind==='operation' ? ['operation','signature','operationRefId','receiverRoleId','receiverTypeId'] : ['reference'];
+    let target = '';
+    if (linked) {
+      const roles = context.library.structure.filter(r=>r.typeId===a.receiverTypeId);
+      const required = site.bindings?.roleId || shared.receiverRoleId;
+      target = '<p>'+esc(a.signature||a.operation)+' · '+esc(a.operationRefId)+' · '+esc(a.receiverTypeId)+'</p>'+
+        '<label>Receiver<select data-field="invoke-receiverRoleId">'+(required?'':opt('','—',a.receiverRoleId||''))+
+        roles.map(r=>opt(r.id,r.name||r.id,a.receiverRoleId)).join('')+'</select></label>';
+    }
+    return '<fieldset><legend>'+esc(a.kind)+'</legend>'+target+[...keys,'arguments','returnValue'].map(k=>
       '<label>'+k+'<input data-field="invoke-'+k+'" value="'+esc(k==='arguments'?JSON.stringify(a.arguments||[]):a[k]||'')+'"></label>'
     ).join('')+'</fieldset>';
   }

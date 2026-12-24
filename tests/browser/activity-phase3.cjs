@@ -28,6 +28,15 @@ module.exports=async({artifacts,state,waitFor,command,moveEdgeRoute,generate,cli
     };
     await run(1);
     await selectNode('n2');
+    const receiver=async name=>(await exportData(name)).nodes.find(n=>n.usageId==='S2').invocation.receiverRoleId;
+    assert.equal(await receiver('station-default'),'right');
+    await choose('invoke-receiverRoleId','left');
+    assert.equal(await receiver('station-left'),'left');
+    await undo();
+    assert.equal(await receiver('station-undo'),'right');
+    await redo();
+    assert.equal(await receiver('station-redo'),'left');
+    await selectNode('n2');
     await choose('invoke-arguments','["port"]');
     await undo();
     await redo();
@@ -40,7 +49,8 @@ module.exports=async({artifacts,state,waitFor,command,moveEdgeRoute,generate,cli
     await command('DOM.setFileInputFiles',{nodeId,files:[file]});
     await waitFor('station reload',async()=> (await state()).nodes.length===edited.nodes.length);
     assert.deepEqual((await exportData('station-reloaded')).activityData.graph,edited.activityData.graph);
-    await check('station-operation','Read');
+    assert.equal(await receiver('station-open'),'left');
+    await check('station-operation','Sensor.read(channel)');
     library.processes.push({id:'P3',name:'Ship',expression:'iShip . C',references:[]});
     await run(0);
     await selectNode('n1');

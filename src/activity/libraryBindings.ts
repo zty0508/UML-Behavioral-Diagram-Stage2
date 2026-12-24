@@ -118,10 +118,22 @@ export function checkLibraryGraph(input: ActivityEditorInput, context: Context) 
     const binding = node.libraryBinding as Context | undefined;
     if (!binding) continue;
     const usage = lib.usages.find(u=>u.id===binding.usageId);
+    const shared = lib.interactions.find(i=>i.id===binding.interactionId);
+    const site = (usage?.sites as RecordData[] | undefined)?.find(s=>s.id===node.usageId);
     if (!usage || binding.libraryId!==lib.libraryId || usage.interactionId!==binding.interactionId ||
-        !lib.interactions.some(i=>i.id===usage.interactionId) || binding.siteId!==node.usageId ||
-        !(usage.sites as RecordData[]).some(s=>s.id===node.usageId)) throw Error('Invalid occurrence');
+        !shared || binding.siteId!==node.usageId || !site) throw Error('Invalid occurrence');
     const a = node.invocation as Context | undefined;
+    // Native process calls inherit the shared target. Arguments and compatible
+    // receiver overrides belong to this occurrence only.
+    if (shared.operationRefId && context.processId && site.processId===context.processId) {
+      const op = lib.structure.find(o=>o.id===shared.operationRefId && o.kind==='operation');
+      if (!op || a?.kind!=='operation' || a.operationRefId!==op.id ||
+          a.operation!==(shared.operation ?? op.name)) throw Error('Invalid shared operation target');
+      if (shared.signature!=null && a.signature!==shared.signature)
+        throw Error('Invalid shared operation signature');
+      if (((site.bindings as Context | undefined)?.roleId || shared.receiverRoleId) && !a.receiverRoleId)
+        throw Error('Missing receiver role');
+    }
     if (a?.kind==='operation' && a.receiverRoleId && !lib.structure.some(role=>
         role.id===a.receiverRoleId && role.typeId===a.receiverTypeId)) throw Error('Invalid receiver role');
     if (a?.kind==='operation' && !lib.structure.some(o=>o.kind==='operation' &&
