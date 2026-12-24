@@ -1,4 +1,5 @@
 import { contextIdentity } from './semanticDocument';
+import { readDecisionInputBehavior } from './semanticDecisionInput';
 import type { ActivityEditorInput, ActivityProjectionEngine, ActivityLayoutMode } from './semanticIntegration';
 
 interface BranchGroup {
@@ -45,6 +46,7 @@ export function branchGraph(input: ActivityEditorInput, groups: BranchGroup[]) {
       throw Error('A terminal path cannot continue.');
     }
     return { id: n.id, kind, label: n.label, interaction: n.interaction, joinSpec: text(n.joinSpec),
+      decisionInputBehavior: readDecisionInputBehavior(kind, n.decisionInputBehavior),
       incoming: kind === 'join' ? edges.filter(e => e.to === n.id).map(e => e.id) : undefined };
   }).sort(byId);
   const branches = groups.map(group => {
@@ -74,7 +76,9 @@ type Graph = ReturnType<typeof branchGraph>;
 export function validateBranchChange(base: Graph, next: Graph) {
   const expected = structuredClone(base);
   for (const node of expected.nodes) {
-    if (node.kind === 'join') node.joinSpec = next.nodes.find(n => n.id === node.id)?.joinSpec;
+    const updated = next.nodes.find(n => n.id === node.id);
+    if (node.kind === 'join') node.joinSpec = updated?.joinSpec;
+    if (node.kind === 'decision') node.decisionInputBehavior = readDecisionInputBehavior(node.kind, updated?.decisionInputBehavior);
   }
   for (const edge of expected.edges) {
     const changed = next.edges.find(e => e.id === edge.id);
@@ -107,7 +111,12 @@ export function editBranches(projection: BranchProjection, drawing: ActivityEdit
 }
 
 export function freshBranches(projection: BranchProjection, layout: ActivityLayoutMode, engine: ActivityProjectionEngine) {
-  const input = engine.fromProcessAlgebra(projection.source, JSON.parse(projection.contextKey), layout);
+  const computations = new Map<string, string>();
+  for (const node of projection.graph.nodes) {
+    const behavior = readDecisionInputBehavior(node.kind, node.decisionInputBehavior);
+    if (behavior !== undefined) computations.set(node.id, behavior);
+  }
+  const input = engine.fromProcessAlgebra(projection.source, JSON.parse(projection.contextKey), layout, computations);
   const base = branchGraph(input, input.branchGroups as BranchGroup[]);
   validateBranchChange(base, projection.graph);
   for (const n of input.nodes) {

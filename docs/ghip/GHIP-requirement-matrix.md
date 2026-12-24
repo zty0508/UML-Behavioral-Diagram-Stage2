@@ -4,10 +4,10 @@
 
 | 整列狀態 | 筆數 |
 | --- | ---: |
-| VERIFIED | 32 |
+| VERIFIED | 33 |
 | IMPLEMENTED BUT UNVERIFIED | 0 |
 | PARTIAL | 29 |
-| MISSING | 7 |
+| MISSING | 6 |
 | BLOCKED | 0 |
 | 合計 | 68 |
 
@@ -124,7 +124,7 @@ V 表示 VERIFIED，有執行證據。U 表示 IMPLEMENTED BUT UNVERIFIED，有�
 | 9.4 | Edge weight | Store the weight expression and generate its annotation. A generic constraint field can supply the text placement. | M | M | P | P | M | M | MISSING | — | L | 一般限制文字無 weight 表達式。 | 加入 weight 欄位和獨立標註。 |
 | 9.5 | Selection behavior | Bind the selection behavior to the correct object flow or node and display its reference. | M | M | M | M | M | M | MISSING | — | L | 無選擇行為 reference。 | 設定節點或物件流的選擇行為。 |
 | 9.6 | Transformation behavior | Preserve the transforming behavior and source and result types. Label the affected object flow. | V | V | V | V | V | V | VERIFIED | [A96](transformation-behavior.md) | S、L | 支援物件流上的轉換參照、來源與結果型別，保留 Pin 與既有標註資料。 | — |
-| 9.7 | Decision input behavior | Keep the decision’s input computation separate from outgoing guards. Show it beside the decision. | M | M | M | M | M | M | MISSING | — | L | decision 計算與 guard 未區分。 | 定義 decision input behavior。 |
+| 9.7 | Decision input behavior | Keep the decision’s input computation separate from outgoing guards. Show it beside the decision. | V | V | V | V | V | V | VERIFIED | [A97](decision-input-behavior.md) | S、L | 運算式或行為參照屬於 Decision 節點，Guard 保留在各自控制流。 | — |
 | 9.8 | Decision input flow | Identify the additional input edge and preserve its decision input role through reconnection. | M | M | M | M | M | M | MISSING | — | L | 缺專用輸入流角色。 | 重接時保留 decision input edge ID。 |
 | 9.9 | Streaming parameters and pins | Display and edit streaming on each applicable parameter or pin independently of direction. | P | P | P | P | P | P | PARTIAL | BC | S,L | 輸入、輸出 Pin 與 Call 參數可獨立切換；6.8 邊界參數尚未交付。 | 取得正式參數 ID 後驗證邊界 GUI 及重開。 |
 | 9.10 | Continuous rate | Preserve «continuous» and any rate or units on the specified model element. | V | V | V | V | V | V | VERIFIED | BC | S,L | Action、Call Pin 與物件流保留 continuous、值及單位。 | 新增邊界參數後另驗適用範圍。 |

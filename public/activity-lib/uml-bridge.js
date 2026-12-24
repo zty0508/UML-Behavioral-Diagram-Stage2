@@ -29,7 +29,7 @@
 
   const clone = o => JSON.parse(JSON.stringify(o));
   const isNum = v => typeof v === 'number' && Number.isFinite(v);
-  const UML_FIELDS = ['state', 'keyword', 'joinSpec', 'orientation', 'trigger', 'timeExpression', 'signalRef', 'payload', 'target', 'payloadPinIds', 'valuePinId', 'acceptEvent', 'handlerTrigger', 'structuralFeature', 'linkAction'];
+  const UML_FIELDS = ['state', 'keyword', 'joinSpec', 'orientation', 'trigger', 'timeExpression', 'signalRef', 'payload', 'target', 'payloadPinIds', 'valuePinId', 'acceptEvent', 'handlerTrigger', 'structuralFeature', 'linkAction', 'decisionInputBehavior'];
   const OBJECT_ANNOTATIONS = ['transformationBehavior', 'selectionBehavior', 'weight', 'probability'];
 
   // ================================================================ sizes --
@@ -480,9 +480,16 @@
    * layout: 'structured' keeps PrettyAD's structured layout, 'smart' leaves
    * the coordinates out so the editor's smart initial placement runs.
    */
-  function fromProcessAlgebra(source, context, layout) {
+  function fromProcessAlgebra(source, context, layout, decisionInputs) {
     const ast = AD.parseProcessAlgebra(source, context);
     const sem = AD.buildActivityDiagram(ast, context);
+    if (decisionInputs?.size) {
+      for (const node of sem.nodes) {
+        if (node.kind === 'decision' && decisionInputs.has(node.id)) {
+          node.decisionInputBehavior = decisionInputs.get(node.id);
+        }
+      }
+    }
     if (sem.partitions.length && !sem.regions.length && !sem.hasLoop && (!sem.axes || sem.axes.length <= 2) && AD.importPartitions) {
       const input = fromPadModel(sem, { source: { processAlgebra: source, context: context || {} } });
       return AD.importPartitions(input, sem, layout, context?.options?.partitionBindings);

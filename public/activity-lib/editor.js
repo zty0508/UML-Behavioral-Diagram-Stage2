@@ -1406,6 +1406,9 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
         ${isObj ? `<div class="row"><label>型別</label><input type="text" data-field="objectType" value="${esc(n.objectType || '')}" placeholder="例如 Order"></div>
         <div class="row"><label>狀態</label><input type="text" data-field="state" value="${esc(n.state || '')}" placeholder="例如 paid"></div>` : ''}
         ${n.type === 'join' ? `<div class="row"><label>joinSpec</label><input type="text" data-field="joinSpec" value="${esc(n.joinSpec || '')}" placeholder="例如 ready"></div>` : ''}
+        ${n.type === 'decision' && (dataMode() || state.projection?.path === 'branches' || (!state.projection && !doc.meta.source))
+          ? `<div class="row"><label for="decision-input-behavior">Decision Input Behavior</label>
+            <input id="decision-input-behavior" type="text" data-field="decisionInputBehavior" value="${esc(n.decisionInputBehavior)}"></div>` : ''}
         ${isBar ? `<div class="row"><label>方向</label><select data-field="orientation">${opt('', '水平', n.orientation || '')}${opt('vertical', '垂直', n.orientation || '')}</select></div>` : ''}
         ${actionLike && !isObj ? `<div class="row"><label>關鍵字</label><input type="text" data-field="keyword" value="${esc(n.keyword || '')}" placeholder="例如 «iterative»"></div>` : ''}
         ${opts.semantic?.actions?.fields(n, esc, opt) || ''}
@@ -1652,7 +1655,16 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
       if (s.kind === 'node') {
         const n = M.nodeById(doc, s.id);
         const specialPins = hasBoundPins(n.type);
-        if ((dataMode() || specialPins) && ['pin-name', 'pin-type'].includes(f)) {
+        if (f === 'decisionInputBehavior' && n.type === 'decision') {
+          const behavior = val.trim();
+          if (behavior && !state.projection && !doc.meta.source) {
+            editLocalData(draft => { M.nodeById(draft, n.id).decisionInputBehavior = behavior; });
+            renderProps();
+            return;
+          }
+          if (behavior) n.decisionInputBehavior = behavior;
+          else delete n.decisionInputBehavior;
+        } else if ((dataMode() || specialPins) && ['pin-name', 'pin-type'].includes(f)) {
           const pins = structuredClone(n.pins);
           const pin = pins.find(p => p.id === e.target.dataset.pinId);
           pin[f === 'pin-name' ? 'name' : 'type'] = val.trim();
@@ -1690,6 +1702,7 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
           else { delete n[f]; M.updateNode(doc, s.id, { type: n.type }); }
         } else {
           if (f === 'type' && val !== n.type && opts.semantic?.actions) {
+            if (n.decisionInputBehavior) throw Error('請先清除此決策的 Decision Input Behavior。');
             const keys = opts.semantic.actions.actionKeys(n.type);
             if (keys) for (const key of keys.split(' ')) delete n[key];
           }

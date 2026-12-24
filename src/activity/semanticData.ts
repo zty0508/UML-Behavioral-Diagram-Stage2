@@ -1,5 +1,6 @@
 import { validFlow } from './semanticFlowRates';
 import { preservedFlowFields, validTransformation } from './semanticTransformation';
+import { readDecisionInputBehavior } from './semanticDecisionInput';
 import { actionKeys, isDataAction, validateAction } from './semanticActions';
 import type { ProcessNode } from '../conversion/processLanguage';
 import { contextIdentity } from './semanticDocument';
@@ -28,8 +29,9 @@ function fields<T extends Row>(row: T, keys: string): T {
 }
 
 export function dataGraph(input: ActivityEditorInput) {
-  const nodes = input.nodes.map(n => fields<Node>({lane: 'main', ...n},
-    'type interaction usageId ref label lane pins boundary objectType state keyword joinSpec orientation continuation ' + actionKeys(n.type)));
+  const nodes = input.nodes.map(n => fields<Node>({lane: 'main', ...n,
+    decisionInputBehavior: readDecisionInputBehavior(n.type, n.decisionInputBehavior)},
+    'type interaction usageId ref label lane pins boundary objectType state keyword joinSpec orientation continuation decisionInputBehavior ' + actionKeys(n.type)));
   const edges = input.edges.map(e => {
     check(validFlow(e) && (e.rateKind === undefined || e.kind === 'object'), 'Invalid object flow rate');
     check(validTransformation(e.transformationBehavior) && (e.transformationBehavior === undefined || e.kind === 'object'),
