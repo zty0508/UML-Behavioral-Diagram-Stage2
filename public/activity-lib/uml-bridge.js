@@ -30,6 +30,7 @@
   const clone = o => JSON.parse(JSON.stringify(o));
   const isNum = v => typeof v === 'number' && Number.isFinite(v);
   const UML_FIELDS = ['state', 'keyword', 'joinSpec', 'orientation', 'trigger', 'timeExpression', 'signalRef', 'payload', 'target', 'payloadPinIds', 'valuePinId', 'acceptEvent', 'handlerTrigger', 'structuralFeature', 'linkAction'];
+  const OBJECT_ANNOTATIONS = ['transformationBehavior', 'selectionBehavior', 'weight', 'probability'];
 
   // ================================================================ sizes --
   /** PrettyAD node (centre coordinates) for a document node (top-left coordinates). */
@@ -269,6 +270,7 @@
       if (pe.kind === 'exception' && e.targetPin) pe.targetPin = e.targetPin;
       if (e.label) pe.guard = e.label;
       if (e.constraint) pe.constraint = e.constraint;
+      if (pe.kind === 'object') for (const key of OBJECT_ANNOTATIONS) if (e[key] !== undefined) pe[key] = e[key];
       if (e.kind === 'object' && e.rateKind) {
         for (const key of ['rateKind', 'rate', 'units']) if (e[key] !== undefined) pe[key] = e[key];
       }
@@ -439,6 +441,7 @@
       if (e.handler) o.handler = clone(e.handler);
       if (e.guard) o.label = e.guard;
       if (e.constraint) o.constraint = e.constraint;
+      if (e.kind === 'object') for (const key of OBJECT_ANNOTATIONS) if (e[key] !== undefined) o[key] = e[key];
       if (e.kind === 'object' && e.rateKind) {
         for (const key of ['rateKind', 'rate', 'units']) if (e[key] !== undefined) o[key] = e[key];
       }

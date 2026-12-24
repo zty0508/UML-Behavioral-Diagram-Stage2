@@ -1,4 +1,5 @@
 import { validFlow, type FlowProperties, type RateProperties } from './semanticFlowRates';
+import { preservedFlowFields, validTransformation, type PreservedFlowAnnotations, type TransformationBehavior } from './semanticTransformation';
 import type { InteractionDefinition } from '../shared/interaction/types';
 
 export const ACTIVITY_SEMANTIC_FORMAT = 'ghip-activity-semantic';
@@ -43,7 +44,8 @@ export type PinEndpoint = NodeEndpoint & { pinId: string };
 
 export type ActivitySemanticEdge = { name?: string; constraint?: string } & (
   | { id: string; kind: 'control'; source: NodeEndpoint; target: NodeEndpoint; conditionId?: string }
-  | ({ id: string; kind: 'object'; source: PinEndpoint; target: PinEndpoint } & RateProperties));
+  | ({ id: string; kind: 'object'; source: PinEndpoint; target: PinEndpoint; transformationBehavior?: TransformationBehavior }
+    & RateProperties & PreservedFlowAnnotations));
 
 /** AD-local snapshot of an expression. The condition ID is independent of its text. */
 export interface ActivityCondition {
@@ -300,8 +302,9 @@ export function validateActivitySemantics(
     claim(elementIds, edge.id, 'element', `${path}.id`, retiredElements);
     check(edge.kind === 'control' || edge.kind === 'object', 'INVALID_EDGE', `${path}.kind`, `Unsupported edge kind on "${edge.id}".`);
     fields(edge, ['id', 'kind', 'source', 'target', 'conditionId', 'name', 'constraint',
-      ...(edge.kind === 'object' ? ['rateKind', 'rate', 'units'] : [])], path);
+      ...(edge.kind === 'object' ? ['rateKind', 'rate', 'units', 'transformationBehavior', ...preservedFlowFields] : [])], path);
     check(validFlow(edge), 'INVALID_EDGE', path, 'Invalid flow rate.');
+    check(validTransformation(edge.transformationBehavior), 'INVALID_EDGE', path, 'Enter a transformation reference and both types.');
     check((edge.name === undefined || hasText(edge.name)) && (edge.constraint === undefined || hasText(edge.constraint)),
       'INVALID_EDGE', path, 'Invalid edge name or constraint.');
     check(edge.kind === 'control'

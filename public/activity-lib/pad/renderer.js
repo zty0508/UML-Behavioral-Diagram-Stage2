@@ -66,6 +66,8 @@
     const pts = e.points;
     const [p0, p1] = pts;
     const horizontal = Math.abs(p0[1] - p1[1]) < 0.5;
+    const transformation = e.kind === 'object' && e.transformationBehavior;
+    const segment = e.kind === 'object' && (e.rateKind || transformation) ? longestSegment(pts) : null;
     if (e.guard) {
       if (horizontal) {
         const dir = Math.sign(p1[0] - p0[0]) || 1;
@@ -81,19 +83,16 @@
     }
     if (e.kind === 'object' && e.rateKind) {
       const label = AD.symbols.rateLabel(e);
-      let best = -1, x, y, vertical;
-      for (let i = 1; i < pts.length; i++) {
-        const [a, b] = pts[i - 1], [c, d] = pts[i];
-        const length = Math.hypot(c - a, d - b);
-        if (length <= best) continue;
-        best = length;
-        vertical = Math.abs(c - a) < 0.5;
-        x = (a + c) / 2;
-        y = (b + d) / 2;
-      }
+      const { x, y, vertical } = segment;
       out.push(vertical
         ? { x: x + 8, y: y + (e.label ? 17 : 0), text: label, anchor: 'start', rate: true }
         : { x, y: y - (e.label || e.guard ? 26 : 10), text: label, anchor: 'middle', rate: true });
+    }
+    if (transformation) {
+      const { x, y, vertical } = segment;
+      const text = `«transformation» ${transformation.reference} (${transformation.sourceType} → ${transformation.resultType})`;
+      out.push({ x: vertical ? x + 8 : x, y: vertical ? y - 16 : y + (e.constraint ? 28 : 14),
+        text, anchor: vertical ? 'start' : 'middle', transformation: true });
     }
     if (e.label) {
       if (e.lightning) {
@@ -111,6 +110,18 @@
       }
     }
     return out;
+  }
+
+  function longestSegment(points) {
+    let best = -1, segment;
+    for (let i = 1; i < points.length; i++) {
+      const [a, b] = points[i - 1], [c, d] = points[i];
+      const length = Math.hypot(c - a, d - b);
+      if (length <= best) continue;
+      best = length;
+      segment = { x: (a + c) / 2, y: (b + d) / 2, vertical: Math.abs(c - a) < 0.5 };
+    }
+    return segment;
   }
 
   function segmentAt(points, at) {
@@ -187,7 +198,10 @@
     for (const e of m.edges) {
       const d = e.lightning && (e.kind === 'interrupt' || e.kind === 'exception') ? lightningPath(e.points, e.lightning, e.lightningSegment) : pathData(e.points);
       parts.push(`<path ${attrs({ d, ...line, 'marker-end': `url(#${id}-arrow)`, 'data-edge': e.id, 'data-kind': e.kind, 'data-source': e.source, 'data-target': e.target })}/>`);
-      for (const l of edgeLabels(e)) labelParts.push(text(l.x, l.y, l.text, { size: STYLE.labelSize, anchor: l.anchor, halo: true }));
+      for (const l of edgeLabels(e)) {
+        const label = text(l.x, l.y, l.text, { size: STYLE.labelSize, anchor: l.anchor, halo: true });
+        labelParts.push(l.transformation ? `<g ${attrs({ 'data-transformation-edge': e.id })}>${label}</g>` : label);
+      }
     }
     parts.push('</g>');
 
