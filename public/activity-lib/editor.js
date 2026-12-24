@@ -2601,6 +2601,12 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
     try {
       const layout = $('#fresh-layout').value;
       const input = opts.semantic.fresh(state.projection, layout, UML);
+      // Extra padding belongs to the drawing, so a fresh semantic projection cannot supply it.
+      for (const region of input.regions ?? []) {
+        if (region.kind !== 'interruptible') continue;
+        const previous = M.regionById(state.doc, region.id);
+        if (previous?.kind === region.kind && previous.padding !== undefined) region.padding = previous.padding;
+      }
       // Handler scope is regenerated from PA. Ordinary Accept bindings belong to the occurrence.
       if (state.projection.path === 'handlers') {
         for (const node of input.nodes.filter(n => n.type === 'accept' && !n.handlerTrigger)) {

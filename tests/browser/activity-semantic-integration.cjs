@@ -186,6 +186,13 @@ const exportData = async name => JSON.parse(readFileSync(await download('export-
   await waitFor('Activity startup', async () => (await state())?.nodes.length > 0);
   await tab('Activity Diagram');
 
+  if (process.argv.includes('--decision-flow')) {
+    await require('./activity-decision-flow.cjs')({ command, evaluate, generate, selectEdge, scope,
+      prop, click, undo, redo, exportData, download, waitFor, attach, tab, state, artifacts });
+    assert.deepEqual(runtimeErrors, []);
+    console.log('PASS 9.8 Decision input flow', artifacts);
+    return;
+  }
   if (process.argv.includes('--phase3')) {
     await require('./activity-phase3.cjs')({generate,state,click,scope,selectNode,selectEdge,exportData,evaluate,undo,redo,download,setField,prop});
     assert.deepEqual(runtimeErrors,[]);

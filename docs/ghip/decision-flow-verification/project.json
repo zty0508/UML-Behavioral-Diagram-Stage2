@@ -1,0 +1,669 @@
+{
+  "format": "activity-diagram-layout",
+  "version": 2,
+  "meta": {
+    "dataLayout": "smart",
+    "source": {
+      "processAlgebra": "((i1 . C) alt [yes,else] (i2 . C)) >> ((i3 . C) alt [ok,else] (i4 . C))",
+      "context": {
+        "options": {
+          "dataBindings": {
+            "edges": [
+              {
+                "decisionInput": true,
+                "from": "left",
+                "id": "extra",
+                "to": "n3"
+              }
+            ],
+            "nodes": [
+              {
+                "id": "left",
+                "label": "left",
+                "type": "object"
+              },
+              {
+                "id": "right",
+                "label": "right",
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "lastAutoLayout": {
+      "algorithm": "swimlane-sugiyama",
+      "layers": 8,
+      "reversedEdges": 0,
+      "dummyNodes": 0,
+      "laneOrderInput": [
+        "main"
+      ],
+      "laneOrder": [
+        "main"
+      ],
+      "laneSearch": "keep",
+      "candidatesEvaluated": 1,
+      "layeredCrossings": 0,
+      "laneSpan": 0,
+      "timeMs": 0.5
+    },
+    "layoutState": "modified",
+    "autoMetrics": {
+      "nodes": 12,
+      "edges": 12,
+      "lanes": 1,
+      "crossings": 0,
+      "edgeNodeIntersections": 0,
+      "nodeOverlaps": 0,
+      "nodesOutsideLane": 0,
+      "totalEdgeLength": 1223,
+      "bends": 16,
+      "upwardEdges": 0,
+      "laneSpan": 0,
+      "area": 163464
+    },
+    "processAlgebraSynchronized": true,
+    "sourceStale": true,
+    "savedAt": "2026-12-24T13:06:52.932Z",
+    "name": "saved"
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "implicit": true,
+      "order": 0,
+      "name": "",
+      "x": 0,
+      "width": 400,
+      "height": 686
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "action",
+      "interaction": "i1",
+      "label": "i1",
+      "lane": "main",
+      "x": 26,
+      "y": 218,
+      "width": 96,
+      "height": 40
+    },
+    {
+      "id": "n2",
+      "type": "action",
+      "interaction": "i2",
+      "label": "i2",
+      "lane": "main",
+      "x": 162,
+      "y": 218,
+      "width": 96,
+      "height": 40
+    },
+    {
+      "id": "n3",
+      "type": "decision",
+      "lane": "main",
+      "label": "",
+      "x": 115,
+      "y": 142,
+      "width": 28,
+      "height": 28
+    },
+    {
+      "id": "n4",
+      "type": "merge",
+      "lane": "main",
+      "label": "",
+      "x": 128,
+      "y": 306,
+      "width": 28,
+      "height": 28
+    },
+    {
+      "id": "n5",
+      "type": "action",
+      "interaction": "i3",
+      "label": "i3",
+      "lane": "main",
+      "x": 26,
+      "y": 458,
+      "width": 96,
+      "height": 40
+    },
+    {
+      "id": "n6",
+      "type": "action",
+      "interaction": "i4",
+      "label": "i4",
+      "lane": "main",
+      "x": 162,
+      "y": 458,
+      "width": 96,
+      "height": 40
+    },
+    {
+      "id": "n7",
+      "type": "decision",
+      "lane": "main",
+      "label": "",
+      "x": 128,
+      "y": 382,
+      "width": 28,
+      "height": 28
+    },
+    {
+      "id": "n8",
+      "type": "merge",
+      "lane": "main",
+      "label": "",
+      "x": 128,
+      "y": 546,
+      "width": 28,
+      "height": 28
+    },
+    {
+      "id": "n9",
+      "type": "initial",
+      "lane": "main",
+      "label": "",
+      "x": 26,
+      "y": 67,
+      "width": 18,
+      "height": 18
+    },
+    {
+      "id": "n10",
+      "type": "connector",
+      "label": "C",
+      "lane": "main",
+      "continuation": true,
+      "x": 130,
+      "y": 622,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "left",
+      "type": "object",
+      "label": "left",
+      "lane": "main",
+      "x": 84,
+      "y": 58,
+      "width": 90,
+      "height": 36
+    },
+    {
+      "id": "right",
+      "type": "object",
+      "label": "right",
+      "lane": "main",
+      "x": 214,
+      "y": 58,
+      "width": 90,
+      "height": 36
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "n3",
+      "to": "n1",
+      "kind": "control",
+      "label": "[yes]",
+      "waypoints": [
+        {
+          "x": 129,
+          "y": 194
+        },
+        {
+          "x": 74,
+          "y": 194
+        }
+      ],
+      "manual": false,
+      "sourcePort": {
+        "side": "bottom",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "e2",
+      "from": "n3",
+      "to": "n2",
+      "kind": "control",
+      "label": "[else]",
+      "waypoints": [
+        {
+          "x": 210,
+          "y": 156
+        }
+      ],
+      "manual": false,
+      "sourcePort": {
+        "side": "right",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "e3",
+      "from": "n1",
+      "to": "n4",
+      "kind": "control",
+      "waypoints": [
+        {
+          "x": 74,
+          "y": 274
+        },
+        {
+          "x": 142,
+          "y": 274
+        }
+      ],
+      "manual": false,
+      "sourcePort": {
+        "side": "bottom",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "e4",
+      "from": "n2",
+      "to": "n4",
+      "kind": "control",
+      "waypoints": [
+        {
+          "x": 210,
+          "y": 290
+        },
+        {
+          "x": 142,
+          "y": 290
+        }
+      ],
+      "manual": false,
+      "sourcePort": {
+        "side": "bottom",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "e5",
+      "from": "n7",
+      "to": "n5",
+      "kind": "control",
+      "label": "[ok]",
+      "waypoints": [
+        {
+          "x": 142,
+          "y": 434
+        },
+        {
+          "x": 74,
+          "y": 434
+        }
+      ],
+      "manual": false,
+      "sourcePort": {
+        "side": "bottom",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "e6",
+      "from": "n7",
+      "to": "n6",
+      "kind": "control",
+      "label": "[else]",
+      "waypoints": [
+        {
+          "x": 210,
+          "y": 396
+        }
+      ],
+      "manual": false,
+      "sourcePort": {
+        "side": "right",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "e7",
+      "from": "n5",
+      "to": "n8",
+      "kind": "control",
+      "waypoints": [
+        {
+          "x": 74,
+          "y": 514
+        },
+        {
+          "x": 142,
+          "y": 514
+        }
+      ],
+      "manual": false,
+      "sourcePort": {
+        "side": "bottom",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "e8",
+      "from": "n6",
+      "to": "n8",
+      "kind": "control",
+      "waypoints": [
+        {
+          "x": 210,
+          "y": 530
+        },
+        {
+          "x": 142,
+          "y": 530
+        }
+      ],
+      "manual": false,
+      "sourcePort": {
+        "side": "bottom",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "e9",
+      "from": "n4",
+      "to": "n7",
+      "kind": "control",
+      "waypoints": [],
+      "manual": false,
+      "sourcePort": {
+        "side": "bottom",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "e10",
+      "from": "n9",
+      "to": "n3",
+      "kind": "control",
+      "waypoints": [
+        {
+          "x": 35,
+          "y": 118
+        },
+        {
+          "x": 129,
+          "y": 118
+        }
+      ],
+      "manual": false,
+      "sourcePort": {
+        "side": "bottom",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "e11",
+      "from": "n8",
+      "to": "n10",
+      "kind": "control",
+      "waypoints": [],
+      "manual": false,
+      "sourcePort": {
+        "side": "bottom",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    },
+    {
+      "id": "extra",
+      "from": "right",
+      "to": "n7",
+      "kind": "object",
+      "decisionInput": true,
+      "waypoints": [
+        {
+          "x": 259,
+          "y": 204
+        },
+        {
+          "x": 272,
+          "y": 204
+        },
+        {
+          "x": 272,
+          "y": 368
+        },
+        {
+          "x": 142,
+          "y": 368
+        }
+      ],
+      "manual": false,
+      "sourcePort": {
+        "side": "bottom",
+        "ratio": 0.5
+      },
+      "targetPort": {
+        "side": "top",
+        "ratio": 0.5
+      }
+    }
+  ],
+  "regions": [],
+  "notes": [],
+  "activityData": {
+    "version": 1,
+    "graph": {
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "action",
+          "interaction": "i1",
+          "label": "i1",
+          "lane": "main"
+        },
+        {
+          "id": "n2",
+          "type": "action",
+          "interaction": "i2",
+          "label": "i2",
+          "lane": "main"
+        },
+        {
+          "id": "n3",
+          "type": "decision",
+          "lane": "main"
+        },
+        {
+          "id": "n4",
+          "type": "merge",
+          "lane": "main"
+        },
+        {
+          "id": "n5",
+          "type": "action",
+          "interaction": "i3",
+          "label": "i3",
+          "lane": "main"
+        },
+        {
+          "id": "n6",
+          "type": "action",
+          "interaction": "i4",
+          "label": "i4",
+          "lane": "main"
+        },
+        {
+          "id": "n7",
+          "type": "decision",
+          "lane": "main"
+        },
+        {
+          "id": "n8",
+          "type": "merge",
+          "lane": "main"
+        },
+        {
+          "id": "n9",
+          "type": "initial",
+          "lane": "main"
+        },
+        {
+          "id": "n10",
+          "type": "connector",
+          "label": "C",
+          "lane": "main",
+          "continuation": true
+        },
+        {
+          "id": "left",
+          "type": "object",
+          "label": "left",
+          "lane": "main"
+        },
+        {
+          "id": "right",
+          "type": "object",
+          "label": "right",
+          "lane": "main"
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "n3",
+          "to": "n1",
+          "kind": "control",
+          "label": "[yes]"
+        },
+        {
+          "id": "e2",
+          "from": "n3",
+          "to": "n2",
+          "kind": "control",
+          "label": "[else]"
+        },
+        {
+          "id": "e3",
+          "from": "n1",
+          "to": "n4",
+          "kind": "control"
+        },
+        {
+          "id": "e4",
+          "from": "n2",
+          "to": "n4",
+          "kind": "control"
+        },
+        {
+          "id": "e5",
+          "from": "n7",
+          "to": "n5",
+          "kind": "control",
+          "label": "[ok]"
+        },
+        {
+          "id": "e6",
+          "from": "n7",
+          "to": "n6",
+          "kind": "control",
+          "label": "[else]"
+        },
+        {
+          "id": "e7",
+          "from": "n5",
+          "to": "n8",
+          "kind": "control"
+        },
+        {
+          "id": "e8",
+          "from": "n6",
+          "to": "n8",
+          "kind": "control"
+        },
+        {
+          "id": "e9",
+          "from": "n4",
+          "to": "n7",
+          "kind": "control"
+        },
+        {
+          "id": "e10",
+          "from": "n9",
+          "to": "n3",
+          "kind": "control"
+        },
+        {
+          "id": "e11",
+          "from": "n8",
+          "to": "n10",
+          "kind": "control"
+        },
+        {
+          "id": "extra",
+          "from": "right",
+          "to": "n7",
+          "kind": "object",
+          "decisionInput": true
+        }
+      ],
+      "regions": [],
+      "lanes": [
+        {
+          "id": "main",
+          "implicit": true,
+          "order": 0,
+          "name": ""
+        }
+      ],
+      "notes": []
+    }
+  }
+}
