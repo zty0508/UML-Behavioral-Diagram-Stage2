@@ -1424,6 +1424,14 @@ window.mountActivityEditor = function mountActivityEditor(rootEl, options) {
     }
     const a = n.invocation;
     if (!a) return '';
+    const context = JSON.parse(state.projection.contextKey);
+    if (a.kind==='operation' && context.operationLibrary && context.interactions?.[n.interaction]?.librarySiteId) {
+      const roles = context.operationLibrary.structure.filter(r=>r.typeId===a.receiverTypeId && r.kind!=='operation');
+      return '<fieldset><legend>'+esc(a.signature)+'</legend><p>'+esc(a.operationRefId)+' · '+esc(a.receiverTypeId)+'</p>'+
+        '<label>Receiver<select data-field="invoke-receiverRoleId">'+roles.map(r=>opt(r.id,r.name||r.id,a.receiverRoleId)).join('')+'</select></label>'+
+        ['arguments','returnValue'].map(k=>'<label>'+k+'<input data-field="invoke-'+k+'" value="'+
+          esc(k==='arguments'?JSON.stringify(a.arguments||[]):a[k]||'')+'"></label>').join('')+'</fieldset>';
+    }
     const keys = a.kind==='operation' ? ['operation','signature','operationRefId','receiverRoleId','receiverTypeId'] : ['reference'];
     return '<fieldset><legend>'+esc(a.kind)+'</legend>'+[...keys,'arguments','returnValue'].map(k=>
       '<label>'+k+'<input data-field="invoke-'+k+'" value="'+esc(k==='arguments'?JSON.stringify(a.arguments||[]):a[k]||'')+'"></label>'

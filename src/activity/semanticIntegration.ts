@@ -4,6 +4,7 @@ import { declaredBindings } from './activityDeclaration';
 import { normalizeTransformationEdge, readTransformation } from './semanticTransformation';
 import type { SelectionBehavior } from './semanticSelection';
 import { editPartitions, freshPartitions, verifyPartitions, type PartitionProjection } from './semanticPartitions';
+import { bindOperations } from './semanticOperation';
 import { expandBody, bindData, dataGraph, freshData, type DataProjection } from './semanticData';
 import { branchGraph, supportsBranches, freshBranches, type BranchProjection } from './semanticBranches';
 import { isDataAction } from './semanticActions';
@@ -104,11 +105,11 @@ function isRecord(value: unknown): value is RecordData {
 
 export { contextIdentity } from './semanticDocument';
 
-const checkFields = new Set(['definitions', 'sourceMap', 'inlineInteractions', 'structureLibrary']);
+const checkFields = new Set(['definitions', 'sourceMap', 'inlineInteractions', 'structureLibrary', 'operationLibrary']);
 const nativeFields = new Set(['interactions', 'objectFlows', 'notes', 'options']);
 const basicDefinitionFields = new Set(['label', 'kind', 'inputs', 'outputs', 'guard', 'from', 'to', 'sender', 'receiver',
   'arguments', 'returnValue', 'operation', 'signature', 'behavior', 'reference', 'expression']);
-const nativeDefinitionFields = new Set([...basicDefinitionFields, 'lane', 'note', 'state', 'type', 'keyword', 'structuralFeature', 'linkAction', 'target', 'valuePin', 'operationRefId', 'receiverTypeId', 'receiverRoleId']);
+const nativeDefinitionFields = new Set([...basicDefinitionFields, 'lane', 'note', 'state', 'type', 'keyword', 'structuralFeature', 'linkAction', 'target', 'valuePin', 'operationRefId', 'receiverTypeId', 'receiverRoleId', 'librarySiteId']);
 const directFlowFields = new Set(['from', 'to', 'fromPin', 'toPin', 'object', 'rateKind', 'rate', 'units',
   'transformationBehavior', 'transformation', 'selectionBehavior', 'weight', 'probability']);
 
@@ -314,6 +315,7 @@ export function generateActivityProjection(
     const input = named && options.sharedNamedPreview
       ? options.sharedNamedPreview()
       : engine.fromProcessAlgebra(nativeSource, context, expansion ? 'smart' : layout);
+    bindOperations(context, input.nodes, true);
     input.edges = input.edges.map(normalizeTransformationEdge);
     if (named && input.activityData && Array.isArray(input.notes) && input.notes.length) {
       const projection: DataProjection = previous?.path === 'data' && previous.source === source &&
@@ -482,6 +484,7 @@ export function verifyActivityPreview(input: ActivityEditorInput, projection: Ac
   if (projection.path === 'legacy') return;
   if (projection.path === 'partitions') return verifyPartitions(input,projection);
   if (projection.path === 'data') {
+    bindOperations(JSON.parse(projection.contextKey), input.nodes);
     const source = input.meta?.source;
     if (!isRecord(source) || source.processAlgebra !== projection.source ||
         contextIdentity(source.context) !== projection.contextKey ||

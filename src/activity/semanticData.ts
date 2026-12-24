@@ -1,3 +1,4 @@
+import { bindOperations } from './semanticOperation';
 import { validateEntries, validateInputs, validateSpecial } from './semanticRoles';
 import { validateConditional } from './semanticConditional';
 import { validateStructuredLoop } from './semanticStructuredLoop';
@@ -176,6 +177,7 @@ export function dataGraph(input: ActivityEditorInput) {
 
 export function editData(previous: DataProjection, input: ActivityEditorInput): DataProjection {
   const graph = dataGraph(input);
+  bindOperations(JSON.parse(previous.contextKey), graph.nodes);
   const edges = new Map(graph.edges.map(e => [e.id, e]));
   for (const edge of previous.graph.edges) {
     const current = edges.get(edge.id);
@@ -212,6 +214,7 @@ export function startLocalData(input: ActivityEditorInput): DataProjection {
 
 export function freshData(p: DataProjection, layout: ActivityLayoutMode): ActivityEditorInput {
   const graph = dataGraph(p.graph);
+  bindOperations(JSON.parse(p.contextKey), graph.nodes);
   check(contextIdentity(graph) === contextIdentity(p.graph), 'Invalid data graph');
   return { ...graph, meta: { ...graph.meta, dataLayout: layout, source: { processAlgebra: p.source, context: JSON.parse(p.contextKey) } } };
 }

@@ -104,6 +104,17 @@ module.exports=async({command,moveEdgeRoute,generate,click,scope,selectNode,sele
   await check('decision-input','decisionInputFlow');
   const cases=require('../activity/phase3Cases.cjs');
   const load=async p=>assert.equal(await generate(p.source,'smart',p.context),null);
+  await load(require('../activity/operationCase.cjs'));
+  const receiver=async name=>(await exportData(name)).nodes.find(n=>n.id==='n2').invocation.receiverRoleId;
+  assert.equal(await receiver('operation-default'),'right');
+  await selectNode('n2');
+  await choose('invoke-receiverRoleId','left');
+  assert.equal(await receiver('operation-edited'),'left');
+  await undo();
+  assert.equal(await receiver('operation-undo'),'right');
+  await redo();
+  assert.equal(await receiver('operation-redo'),'left');
+  await check('operation-catalog','Sensor.read(channel)');
   await load(cases.calls);
   await selectNode('n2');
   await choose('invoke-operationRefId','op5');
