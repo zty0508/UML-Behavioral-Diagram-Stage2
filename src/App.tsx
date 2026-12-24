@@ -63,6 +63,8 @@ export function App({ preview = null }: { preview?: DiagramConversion | null } =
 
   const [projectFilename, setProjectFilename] = useState('behavioral-diagrams.project.json');
   const [session, setSession] = useState(emptySession);
+  // A reopened snapshot may have the same project and library IDs.
+  const [librarySession, setLibrarySession] = useState(0);
   const [library, setLibrary] = useState(emptyLibrary);
   const [pendingLibrary, setPendingLibrary] = useState<Library | null>(null);
   const hasPersistedExchange = useRef(false);
@@ -194,6 +196,7 @@ export function App({ preview = null }: { preview?: DiagramConversion | null } =
         restoreStructure?.();
         hasPersistedExchange.current = hadExchange;
         setLibrary(nextLibrary);
+        setLibrarySession(version => version + 1);
         setPendingLibrary(null);
       };
     });
@@ -202,6 +205,7 @@ export function App({ preview = null }: { preview?: DiagramConversion | null } =
     if (located) {
       const staged = stageLocatedProject(located.project, base, target);
       const ready = prepare(staged);
+      if (!window.confirm('Opening this project replaces the current diagrams and library drafts. Continue?')) return;
       ready.restore();
       setProjectFilename(located.filename);
       setSession({ ...ready.session, status: 'dirty', selected: { ...ready.session.selected, [target.kind]: target.id } });
@@ -248,8 +252,8 @@ export function App({ preview = null }: { preview?: DiagramConversion | null } =
       if (isProjectFile(parsed)) {
         const prepared = prepare(parsed);
         if (!window.confirm(session.status === 'dirty'
-          ? '視圖或暫存工作尚未儲存。開啟其他專案會取代目前內容。確定繼續？'
-          : 'Open this project and replace the current diagrams included in the project?')) return;
+          ? '視圖、暫存工作或共用庫草稿可能尚未儲存。開啟其他專案會取代目前內容。確定繼續？'
+          : 'Open this project and replace the current diagrams and unsaved library drafts?')) return;
         prepared.restore();
         setSession(prepared.session);
         setActiveTab(prepared.activeDiagram);
@@ -413,8 +417,9 @@ export function App({ preview = null }: { preview?: DiagramConversion | null } =
             if (!fallback) showNotice('Opened the generated diagram preview.');
           }}
         />}
-        {(activeTab==='activity' || pendingLibrary) && <ProjectLibraryManager library={library} onChange={changeLibrary}
-          pending={pendingLibrary} onPending={setPendingLibrary} />}
+        <ProjectLibraryManager key={JSON.stringify([session.projectId, library.libraryId, librarySession])}
+          visible={activeTab === 'activity' || !!pendingLibrary} library={library} onChange={changeLibrary}
+          pending={pendingLibrary} onPending={setPendingLibrary} />
         <div className="workspace-slot" hidden={activeTab !== 'state-machine'}>
           <StateMachineWorkspace ref={smRef} onNewDocument={newMachine} isActive={activeTab === 'state-machine'} />
         </div>
