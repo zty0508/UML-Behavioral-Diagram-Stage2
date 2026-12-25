@@ -103,11 +103,13 @@
         const p = hport(a, a.y, b.x < a.x ? 'left' : 'right');
         const tx = pb ? pb.outer[0] : b.shape === 'bar' ? clamp(p[0], b.x - b.w / 2 + 3, b.x + b.w / 2 - 3) : b.x;
         const end = pb ? pb.outer : vport(b, tx, 'top');
-        return [p, [end[0], a.y], end];
+        // A near-centred arm can lie inside the diamond's horizontal extent.
+        // In that case use the vertical exit below, never turn back through it.
+        if ((end[0] - p[0]) * (p[0] - a.x) > 0) return [p, [end[0], a.y], end];
       }
       if (!pb && b.shape === 'diamond' && Math.abs(a.x - b.x) > 2) {
         const sx = pa ? pa.outer[0] : a.shape === 'bar' ? clamp(b.x, a.x - a.w / 2 + 3, a.x + a.w / 2 - 3) : a.x;
-        if (Math.abs(sx - b.x) > 2) {
+        if (Math.abs(sx - b.x) > b.w / 2) {
           const start = pa ? pa.outer : vport(a, sx, 'bottom');
           return [start, [start[0], b.y], hport(b, b.y, start[0] < b.x ? 'left' : 'right')];
         }
@@ -356,7 +358,8 @@
       const guard = e.guardPlacement?.box;
       if (guard) add(guard.l, guard.t, guard.r, guard.b);
       const labels = [!guard && e.guard, e.constraint, e.label].filter(Boolean);
-      const edgeAnnotations = e.selectionBehavior || e.weight || e.probability !== undefined;
+      const edgeAnnotations = e.selectionBehavior || e.weight || e.probability !== undefined ||
+        (e.kind === 'exception' && e.targetPin && e.label);
       if ((edgeAnnotations || e.rateKind || e.transformationBehavior) && e.points?.length >= 2 && AD.renderer) {
         for (const label of AD.renderer.edgeLabels(e).filter(item => edgeAnnotations || item.rate || item.transformation)) {
           const width = textWidth(label.text, AD.STYLE.labelSize);

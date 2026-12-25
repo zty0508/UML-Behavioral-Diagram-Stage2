@@ -233,3 +233,5 @@ module.exports = async function acceptance(p,{ad,action,capture,saveProject,reop
   if(!before) assert.deepEqual(failures,[]);
   await published.close();
 };
+
+module.exports.measure = measure;
